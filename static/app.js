@@ -1431,17 +1431,21 @@
       }
     });
 
-    $("#profile-logout-btn").addEventListener("click", async () => {
+    const handleLogout = async () => {
       try {
         await api("/api/auth/logout", { method: "POST", body: "{}" });
       } catch {}
       stopSocialPolling();
+      const sDlg = $("#settings-dialog");
+      if (sDlg?.open) sDlg.close();
       gameState = null;
       socialState = null;
       activeChatUsername = "";
       setAuthMode("login");
       $("#auth-overlay").hidden = false;
-    });
+    };
+    $("#profile-logout-btn").addEventListener("click", handleLogout);
+    $("#settings-logout-btn").addEventListener("click", handleLogout);
 
     $("#copy-share-url-btn").addEventListener("click", async () => {
       const urlToCopy = $("#share-lan-url")?.textContent?.trim() || lanShareUrl || window.location.origin;

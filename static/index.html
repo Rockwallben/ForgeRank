@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ForgeRank — Ore-Ranked Workout Game</title>
-  <link rel="stylesheet" href="/styles.css?v=10" />
+  <link rel="stylesheet" href="/styles.css?v=11" />
 </head>
 <body>
   <div class="app-shell">
@@ -663,6 +663,11 @@
       <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.08); margin: 4px 0;" />
 
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+        <span style="font-size: 0.82rem; color: var(--text-secondary);">Switch accounts or sign out on this device?</span>
+        <button type="button" class="btn-small" id="settings-logout-btn" style="padding: 9px 14px; font-size: 0.84rem;">Sign Out</button>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
         <span style="font-size: 0.82rem; color: var(--text-secondary);">Start fresh and clear all saved logs?</span>
         <button type="button" class="danger-btn" id="reset-data-btn">Reset All Data</button>
       </div>
@@ -716,8 +721,8 @@
   <!-- Toast Layer -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script src="/bodygraph.js?v=10"></script>
-  <script src="/features.js?v=10"></script>
-  <script src="/app.js?v=10"></script>
+  <script src="/bodygraph.js?v=11"></script>
+  <script src="/features.js?v=11"></script>
+  <script src="/app.js?v=11"></script>
 </body>
 </html>
