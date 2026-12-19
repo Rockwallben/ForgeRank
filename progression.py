@@ -116,12 +116,14 @@ FORGE_CARDS: list[dict[str, Any]] = [
         "title": "Stay Hard — David Goggins",
         "quote": "WHO'S GONNA CARRY THE BOATS?! THEY DON'T KNOW ME SON! When your mind says you're done, you're only at 40%. Stay hard.",
         "rarity": "ruby",
+        "unlock_hint": "Achievement: Carry The Boats (7-day streak + 25,000 lbs volume)",
     },
     {
         "id": "card_day1",
         "title": "Spark of Discipline",
         "quote": "Every Diamond physique started with a single Wood-tier rep. Show up today.",
         "rarity": "wood",
+        "unlock_hint": "Battle Pass Tier 1",
     },
     {
         "id": "card_consistency",
@@ -169,11 +171,11 @@ FORGE_CARDS: list[dict[str, Any]] = [
 
 # ==================== 25-TIER STRENGTH BATTLE PASS ====================
 BATTLE_PASS_TIERS: list[dict[str, Any]] = [
-    {"tier": 1, "level": 1, "reward_type": "card", "reward_id": "card_goggins", "label": "Forge Card: David Goggins — THEY DON'T KNOW ME SON!", "rarity": "ruby"},
+    {"tier": 1, "level": 1, "reward_type": "card", "reward_id": "card_day1", "label": "Forge Card: Spark of Discipline", "rarity": "wood"},
     {"tier": 2, "level": 2, "reward_type": "title", "reward_id": "iron_initiate", "label": "Title: Iron Initiate", "rarity": "stone"},
     {"tier": 3, "level": 3, "reward_type": "frame", "reward_id": "ember_forge", "label": "Frame: Ember Forge", "rarity": "bronze"},
     {"tier": 4, "level": 4, "reward_type": "title", "reward_id": "carpet_warrior", "label": "Title: Carpet Warrior", "rarity": "bronze"},
-    {"tier": 5, "level": 5, "reward_type": "card", "reward_id": "card_day1", "label": "Forge Card: Spark of Discipline", "rarity": "bronze"},
+    {"tier": 5, "level": 5, "reward_type": "card", "reward_id": "card_consistency", "label": "Forge Card: Unbroken Chain", "rarity": "bronze"},
     {"tier": 6, "level": 6, "reward_type": "frame", "reward_id": "steel_vanguard", "label": "Frame: Steel Vanguard", "rarity": "iron"},
     {"tier": 7, "level": 7, "reward_type": "title", "reward_id": "relentless", "label": "Title: Relentless", "rarity": "silver"},
     {"tier": 8, "level": 8, "reward_type": "card", "reward_id": "card_progressive", "label": "Forge Card: One More Rep", "rarity": "silver"},
@@ -338,6 +340,16 @@ def compute_achievements(
             "progress_text": f"{min(7, streak)} / 7 days",
         },
         {
+            "id": "ach_carry_boats",
+            "name": "Carry The Boats",
+            "desc": "Reach a 7-day streak AND lift 25,000+ lbs total volume (Unlocks David Goggins Quote)",
+            "xp": 350,
+            "rarity": "ruby",
+            "card_reward": "card_goggins",
+            "unlocked": streak >= 7 and total_volume >= 25000,
+            "progress_text": f"{min(7, streak)}/7d • {int(min(25000, total_volume)):,}/25,000 lbs",
+        },
+        {
             "id": "ach_vol_10k",
             "name": "10,000 lb Mover",
             "desc": "Lift 10,000 lbs of total workout volume",
@@ -497,10 +509,13 @@ def compute_battle_pass_and_inventory(
     unlocked_frames: set[str] = {"cyan_core"}
     unlocked_cards: set[str] = set()
 
-    # Titles from unlocked achievements (auto-unlocked!)
+    # Titles & Forge Cards from unlocked achievements (auto-unlocked!)
     for ach in achievements:
-        if ach["unlocked"] and ach.get("title_reward"):
-            unlocked_titles.add(ach["title_reward"])
+        if ach["unlocked"]:
+            if ach.get("title_reward"):
+                unlocked_titles.add(ach["title_reward"])
+            if ach.get("card_reward"):
+                unlocked_cards.add(ach["card_reward"])
 
     # Battle Pass tiers
     tiers_out: list[dict[str, Any]] = []

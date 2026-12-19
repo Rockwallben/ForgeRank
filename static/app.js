@@ -451,7 +451,11 @@
 
     $("#achievements-grid").innerHTML = achs
       .map((a) => {
-        const titleBonus = a.title_reward ? ` • Unlocks Title` : "";
+        const rewardHint = a.card_reward
+          ? "Unlocks Quote"
+          : a.title_reward
+          ? "Unlocks Title"
+          : "Locked";
         return `
           <div class="ach-card${a.unlocked ? " unlocked" : ""}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -461,7 +465,7 @@
             <div class="ach-desc">${escHtml(a.desc)}</div>
             <div class="ach-footer">
               <span>${escHtml(a.progress_text)}</span>
-              <span>${a.unlocked ? "Unlocked ✓" : escHtml(titleBonus || "Locked")}</span>
+              <span>${a.unlocked ? "Unlocked ✓" : escHtml(rewardHint)}</span>
             </div>
           </div>
         `;
@@ -541,7 +545,7 @@
       .map((c) => `
         <div class="forge-quote-card${!c.unlocked ? " is-locked" : ""}">
           <div class="forge-quote-title">${c.unlocked ? "🔥 " : "🔒 "}${escHtml(c.title)}</div>
-          <p class="forge-quote-text">${c.unlocked ? `"${escHtml(c.quote)}"` : "Unlock in the Strength Battle Pass to reveal this Forge Card."}</p>
+          <p class="forge-quote-text">${c.unlocked ? `"${escHtml(c.quote)}"` : escHtml(c.unlock_hint || "Unlock in the Strength Battle Pass to reveal this Forge Card.")}</p>
         </div>
       `)
       .join("");
@@ -750,8 +754,8 @@
       $("#prof-quote-card-hint").textContent = `${unlockedCards.length} Battle Pass quote${unlockedCards.length === 1 ? "" : "s"} unlocked! Unlock more by leveling up.`;
     } else {
       select.disabled = true;
-      select.innerHTML = `<option value="">Claim Tier 1 in Pass &amp; Gear to unlock David Goggins!</option>`;
-      $("#prof-quote-card-hint").textContent = `Go to Pass & Gear → Tier 1 (Lv. 1) to claim David Goggins ("THEY DON'T KNOW ME SON!") right now!`;
+      select.innerHTML = `<option value="">No quotes unlocked yet</option>`;
+      $("#prof-quote-card-hint").textContent = `Unlock quotes from the Battle Pass (Tier 1+) or earn David Goggins via the "Carry The Boats" achievement!`;
     }
 
     if (typeof customBio === "string") {
