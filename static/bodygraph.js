@@ -9,6 +9,11 @@
 window.ForgeBodygraph = (() => {
   const ORE_ICON_SVGS = {
     unranked: `<svg viewBox="0 0 24 24" class="ore-emblem" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#3a4356" stroke="#64748b" stroke-width="1.6"/></svg>`,
+    feather: `<svg viewBox="0 0 24 24" class="ore-emblem" aria-hidden="true">
+      <defs><linearGradient id="ico-feather" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient></defs>
+      <path d="M19.5 4.5C15 4.5 9.5 7.5 6.8 13.5L4.5 19.5l6-2.3c6-2.7 9-8.2 9-12.7z" fill="url(#ico-feather)" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M5.5 18.5L17.5 6.5" stroke="#64748b" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>`,
     wood: `<svg viewBox="0 0 24 24" class="ore-emblem" aria-hidden="true">
       <defs><linearGradient id="ico-wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a86e44"/><stop offset="55%" stop-color="#6e4120"/><stop offset="100%" stop-color="#3f220e"/></linearGradient></defs>
       <path d="M12 2.5L20 7v10l-8 4.5L4 17V7l8-4.5z" fill="url(#ico-wood)" stroke="#c78d5f" stroke-width="1.4"/>
@@ -19,6 +24,11 @@ window.ForgeBodygraph = (() => {
       <polygon points="12,2.5 20.5,8 18.5,18.5 12,21.5 5.5,18.5 3.5,8" fill="url(#ico-stone)" stroke="#cfd8e3" stroke-width="1.3"/>
       <polyline points="5.5,10 12,13 19,9.5" fill="none" stroke="#3b424c" stroke-width="1.2" opacity="0.65"/>
       <line x1="12" y1="13" x2="12" y2="21" stroke="#3b424c" stroke-width="1.2" opacity="0.65"/>
+    </svg>`,
+    copper: `<svg viewBox="0 0 24 24" class="ore-emblem" aria-hidden="true">
+      <defs><linearGradient id="ico-copper" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fed7aa"/><stop offset="48%" stop-color="#d96b27"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient></defs>
+      <polygon points="7,4 17,4 21,12 17,20 7,20 3,12" fill="url(#ico-copper)" stroke="#fdba74" stroke-width="1.35"/>
+      <polygon points="9.2,8 14.8,8 17,12 14.8,16 9.2,16 7,12" fill="#ffedd5" opacity="0.28"/>
     </svg>`,
     bronze: `<svg viewBox="0 0 24 24" class="ore-emblem" aria-hidden="true">
       <defs><linearGradient id="ico-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5be84"/><stop offset="48%" stop-color="#c97a3d"/><stop offset="100%" stop-color="#743a12"/></linearGradient></defs>
@@ -157,6 +167,12 @@ window.ForgeBodygraph = (() => {
             <stop offset="100%" stop-color="#323949"/>
           </linearGradient>
 
+          <linearGradient id="ore-fill-feather" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="55%" stop-color="#e2e8f0"/>
+            <stop offset="100%" stop-color="#cbd5e1"/>
+          </linearGradient>
+
           <linearGradient id="ore-fill-wood" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#9e653b"/>
             <stop offset="50%" stop-color="#6e4120"/>
@@ -167,6 +183,12 @@ window.ForgeBodygraph = (() => {
             <stop offset="0%" stop-color="#a2adbc"/>
             <stop offset="50%" stop-color="#747f8e"/>
             <stop offset="100%" stop-color="#4e5663"/>
+          </linearGradient>
+
+          <linearGradient id="ore-fill-copper" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fdba74"/>
+            <stop offset="48%" stop-color="#d96b27"/>
+            <stop offset="100%" stop-color="#8a3a12"/>
           </linearGradient>
 
           <linearGradient id="ore-fill-bronze" x1="0%" y1="0%" x2="100%" y2="100%">

@@ -89,8 +89,10 @@ TITLES_CATALOG: list[dict[str, Any]] = [
     {"id": "living_legend", "name": "Living Legend", "rarity": "diamond", "source": "Battle Pass Lv. 24"},
     {"id": "mythic_overlord", "name": "Mythic Overlord", "rarity": "prismatic", "source": "Battle Pass Lv. 25"},
     # All-8-Muscle Ore Mastery Titles
+    {"id": "all_feather", "name": "Featherweight", "rarity": "feather", "source": "All 8 Muscles Feather+"},
     {"id": "all_wood", "name": "Timberborn", "rarity": "wood", "source": "All 8 Muscles Wood+"},
     {"id": "all_stone", "name": "Stone Monolith", "rarity": "stone", "source": "All 8 Muscles Stone+"},
+    {"id": "all_copper", "name": "Copper Striker", "rarity": "copper", "source": "All 8 Muscles Copper+"},
     {"id": "all_bronze", "name": "Bronze Forgemaster", "rarity": "bronze", "source": "All 8 Muscles Bronze+"},
     {"id": "all_silver", "name": "Silver Sovereign", "rarity": "silver", "source": "All 8 Muscles Silver+"},
     {"id": "all_iron", "name": "Iron Juggernaut", "rarity": "iron", "source": "All 8 Muscles Iron+"},
@@ -315,10 +317,10 @@ def compute_achievements(
         {
             "id": "ach_all_muscles",
             "name": "Full Body Awakened",
-            "desc": "Rank all 8 muscle groups (Wood+)",
-            "xp": 180,
-            "rarity": "wood",
-            "title_reward": "all_wood",
+            "desc": "Rank all 8 muscle groups (Feather+)",
+            "xp": 150,
+            "rarity": "feather",
+            "title_reward": "all_feather",
             "unlocked": min_ore_idx >= 0,
             "progress_text": f"{len(ranked_muscles)} / {len(MUSCLE_GROUPS)} muscles",
         },
@@ -402,21 +404,23 @@ def compute_achievements(
         },
     ]
 
-    # All-8-Muscle Ore Mastery Achievements (Stone -> Prismatic)
+    # All-8-Muscle Ore Mastery Achievements (Wood -> Universal, indices 1..15)
     mastery_defs = [
-        (1, "stone", "All-Stone Physique", "all_stone", 160),
-        (2, "bronze", "All-Bronze Physique", "all_bronze", 200),
-        (3, "silver", "All-Silver Physique", "all_silver", 240),
-        (4, "iron", "All-Iron Physique", "all_iron", 280),
-        (5, "gold", "All-Gold Physique", "all_gold", 340),
-        (6, "emerald", "All-Emerald Physique", "all_emerald", 420),
-        (7, "ruby", "All-Ruby Physique", "all_ruby", 520),
-        (8, "diamond", "All-Diamond Physique", "all_diamond", 650),
-        (9, "prismatic", "All-Prismatic Mythic", "all_prismatic", 1000),
-        (10, "symetrical", "All-Symetrical Physique", "all_symetrical", 1350),
-        (11, "olympic", "Mr. Olympia — All-Olympic", "all_olympic", 2000),
-        (12, "champion", "World Champion — All-Champion", "all_champion", 2800),
-        (13, "universal", "MR UNIVERSE — All-Universal", "all_universal", 5000),
+        (1, "wood", "All-Wood Physique", "all_wood", 140),
+        (2, "stone", "All-Stone Physique", "all_stone", 160),
+        (3, "copper", "All-Copper Physique", "all_copper", 180),
+        (4, "bronze", "All-Bronze Physique", "all_bronze", 200),
+        (5, "silver", "All-Silver Physique", "all_silver", 240),
+        (6, "iron", "All-Iron Physique", "all_iron", 280),
+        (7, "gold", "All-Gold Physique", "all_gold", 340),
+        (8, "emerald", "All-Emerald Physique", "all_emerald", 420),
+        (9, "ruby", "All-Ruby Physique", "all_ruby", 520),
+        (10, "diamond", "All-Diamond Physique", "all_diamond", 650),
+        (11, "prismatic", "All-Prismatic Mythic", "all_prismatic", 1000),
+        (12, "symetrical", "All-Symetrical Physique", "all_symetrical", 1350),
+        (13, "olympic", "Mr. Olympia — All-Olympic", "all_olympic", 2000),
+        (14, "champion", "World Champion — All-Champion", "all_champion", 2800),
+        (15, "universal", "MR UNIVERSE — All-Universal", "all_universal", 5000),
     ]
     for ore_idx, ore_id, label, title_id, xp_val in mastery_defs:
         count_at = sum(1 for m in muscles_out if m["rank"]["ranked"] and m["rank"]["ore_index"] >= ore_idx)

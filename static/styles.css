@@ -2883,3 +2883,22 @@ dialog.app-dialog[open] {
   stroke: #a5f3fc;
   stroke-width: 2.1;
 }
+
+
+/* ==================== RANK 1: FEATHER (WHITE) & RANK 4: COPPER (METALLIC ORANGE-COPPER) ==================== */
+.ore-feather {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 55%, #cbd5e1 100%);
+  --ore-text: #0f172a;
+  --ore-border: rgba(255, 255, 255, 0.95);
+  --ore-glow: rgba(241, 245, 249, 0.4);
+}
+.ore-feather > span {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.ore-copper {
+  background: linear-gradient(135deg, #fdba74 0%, #d96b27 50%, #8a3a12 100%);
+  --ore-text: #fff7ed;
+  --ore-border: rgba(253, 186, 116, 0.75);
+  --ore-glow: rgba(217, 107, 39, 0.45);
+}

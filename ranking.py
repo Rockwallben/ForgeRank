@@ -35,14 +35,26 @@ from progression import (
 )
 
 SUB_TIERS = ["I", "II", "III"]
-TOTAL_SUB_TIERS = 14 * len(SUB_TIERS)  # 42 tiers (indices 0..41)
-CURVE_EXP = 0.78  # Smooth progressive curve: even rank steps, harder at the top
-UNIVERSAL_CEILING_MULT = 2.45  # Scales top Universal III ceiling (~1,000 lb bench)
+TOTAL_SUB_TIERS = 16 * len(SUB_TIERS)  # 48 tiers (indices 0..47)
+PRISMATIC_START_SCORE = 33.0  # Scores 0..33 = Feather I -> Diamond III; 33..48 = Prismatic I -> Universal III
+UNIVERSAL_CEILING_MULT = 2.45  # Weighted lifts top out around ~1,000 lb bench for Universal III
+NATURAL_UNIVERSAL_MULT = 1.65  # Natural bodyweight lifts top out with heavy weighted calisthenics
 
 ORE_RANKS: list[dict[str, Any]] = [
     {
-        "id": "wood",
+        "id": "feather",
         "order": 1,
+        "name": "Feather",
+        "tagline": "Day one — taking your very first flight",
+        "primary": "#F1F5F9",
+        "secondary": "#CBD5E1",
+        "highlight": "#FFFFFF",
+        "glow": "rgba(241, 245, 249, 0.35)",
+        "effect": "matte",
+    },
+    {
+        "id": "wood",
+        "order": 2,
         "name": "Wood",
         "tagline": "Carving the foundation",
         "primary": "#7A4B2A",
@@ -53,7 +65,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "stone",
-        "order": 2,
+        "order": 3,
         "name": "Stone",
         "tagline": "Solid and steady",
         "primary": "#788290",
@@ -63,8 +75,19 @@ ORE_RANKS: list[dict[str, Any]] = [
         "effect": "matte",
     },
     {
+        "id": "copper",
+        "order": 4,
+        "name": "Copper",
+        "tagline": "Raw ore heating up",
+        "primary": "#D96B27",
+        "secondary": "#8A3A12",
+        "highlight": "#FDBA74",
+        "glow": "rgba(217, 107, 39, 0.45)",
+        "effect": "metallic",
+    },
+    {
         "id": "bronze",
-        "order": 3,
+        "order": 5,
         "name": "Bronze",
         "tagline": "Forged under heat",
         "primary": "#C97A3D",
@@ -75,7 +98,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "silver",
-        "order": 4,
+        "order": 6,
         "name": "Silver",
         "tagline": "Polished precision",
         "primary": "#C7D2DF",
@@ -86,7 +109,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "iron",
-        "order": 5,
+        "order": 7,
         "name": "Iron",
         "tagline": "Tempered steel resolve",
         "primary": "#8D9BAE",
@@ -97,7 +120,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "gold",
-        "order": 6,
+        "order": 8,
         "name": "Gold",
         "tagline": "Radiant strength",
         "primary": "#F5C518",
@@ -108,7 +131,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "emerald",
-        "order": 7,
+        "order": 9,
         "name": "Emerald",
         "tagline": "Rare gem power",
         "primary": "#10B981",
@@ -119,7 +142,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "ruby",
-        "order": 8,
+        "order": 10,
         "name": "Ruby",
         "tagline": "Blazing crimson might",
         "primary": "#F43F5E",
@@ -130,7 +153,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "diamond",
-        "order": 9,
+        "order": 11,
         "name": "Diamond",
         "tagline": "Unbreakable crystalline peak",
         "primary": "#38BDF8",
@@ -141,7 +164,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "prismatic",
-        "order": 10,
+        "order": 12,
         "name": "Prismatic",
         "tagline": "Mythic spectrum transcendence",
         "primary": "#FF5EEB",
@@ -152,7 +175,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "symetrical",
-        "order": 11,
+        "order": 13,
         "name": "Symetrical",
         "tagline": "Abyssal dark-blue perfection",
         "primary": "#1E3A8A",
@@ -163,7 +186,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "olympic",
-        "order": 12,
+        "order": 14,
         "name": "Olympic",
         "tagline": "Hollow Purple convergence — Mr. Olympia tier",
         "primary": "#9333EA",
@@ -174,7 +197,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "champion",
-        "order": 13,
+        "order": 15,
         "name": "Champion",
         "tagline": "Solar Crown — undefeated world champion fire",
         "primary": "#F97316",
@@ -185,7 +208,7 @@ ORE_RANKS: list[dict[str, Any]] = [
     },
     {
         "id": "universal",
-        "order": 14,
+        "order": 16,
         "name": "Universal",
         "tagline": "Cosmic Supernova — MR UNIVERSE transcendence",
         "primary": "#D946EF",
@@ -205,8 +228,8 @@ UNRANKED_INFO: dict[str, Any] = {
     "ore_name": "Unranked",
     "sub_tier": "",
     "label": "Unranked",
-    "next_label": "Wood I",
-    "next_ore_name": "Wood",
+    "next_label": "Feather I",
+    "next_ore_name": "Feather",
     "progress_pct": 0,
     "ore_progress_pct": 0,
     "primary": "#475166",
@@ -327,6 +350,31 @@ def compute_metric(
     return total_load * rep_multiplier(r)
 
 
+def _exercise_bounds(
+    exercise: dict[str, Any], bodyweight_lbs: float, age: int
+) -> tuple[float, float, float]:
+    """
+    Returns (feather_floor, prismatic_start, universal_cap):
+    - feather_floor   -> Feather I (starts very accessible for true beginners!)
+    - prismatic_start -> Prismatic I (elite human strength: e.g. 100 pushups, 395 lb bench)
+    - universal_cap   -> Universal III (~1,000 lb bench / mythic god-tier strength)
+    """
+    is_nat = is_natural_rep_mode(exercise)
+    bw_s = 1.0 if is_nat else bw_scale_factor(bodyweight_lbs)
+    scale = bw_s * age_scale_factor(age)
+    raw_min = float(exercise["min_e1rm"])
+    raw_max = float(exercise["max_e1rm"])
+
+    # Feather starts lower than old Wood so true beginners land in Feather I-III
+    lo = raw_min * 0.48 * scale
+    # Prismatic I sits at realistic elite human peak (e.g. ~100 pushups, ~385-405 lb bench)
+    prismatic_start = (raw_max * 0.57 if is_nat else raw_max * 0.94) * scale
+    # Universal III sits at ~1,000 lb bench / cosmic strength
+    univ_mult = NATURAL_UNIVERSAL_MULT if is_nat else UNIVERSAL_CEILING_MULT
+    hi = raw_max * univ_mult * scale
+    return lo, max(lo + 5.0, prismatic_start), max(prismatic_start + 10.0, hi)
+
+
 def metric_to_score(
     exercise: dict[str, Any],
     metric: float,
@@ -334,22 +382,21 @@ def metric_to_score(
     age: int = 20,
 ) -> float:
     """
-    Map performance metric into continuous score [0.0, 30.0] across 30 sub-tiers.
-    Uses a convex power curve (norm ** 1.38) so Diamond & Prismatic demand
-    genuinely elite / world-class strength, adjusted fairly by bodyweight and age.
+    2-Zone Smooth Curve across 48 sub-tiers (Feather I -> Universal III):
+    - Zone 1 (0..33): Feather I -> Diamond III — fair, rewarding human progression.
+    - Zone 2 (33..48): Prismatic I -> Universal III — even mythic climb up to ~1,000 lbs.
     """
     if metric <= 0:
         return 0.0
-    bw_s = 1.0 if is_natural_rep_mode(exercise) else bw_scale_factor(bodyweight_lbs)
-    scale = bw_s * age_scale_factor(age)
-    lo = float(exercise["min_e1rm"]) * scale
-    hi = float(exercise["max_e1rm"]) * UNIVERSAL_CEILING_MULT * scale
+    lo, mid, hi = _exercise_bounds(exercise, bodyweight_lbs, age)
     if metric <= lo:
-        frac = max(0.05, (metric / lo) * 0.95)
-        return round(frac, 3)
-    norm = min(1.0, (metric - lo) / max(1.0, hi - lo))
-    curved = norm ** CURVE_EXP
-    score = 1.0 + curved * (TOTAL_SUB_TIERS - 1.0)
+        return round(max(0.05, (metric / max(0.5, lo)) * 0.95), 3)
+    if metric <= mid:
+        norm = (metric - lo) / max(1.0, mid - lo)
+        score = 1.0 + (norm ** 0.92) * (PRISMATIC_START_SCORE - 1.0)
+        return round(min(PRISMATIC_START_SCORE, score), 3)
+    norm2 = min(1.0, (metric - mid) / max(1.0, hi - mid))
+    score = PRISMATIC_START_SCORE + (norm2 ** 0.95) * (float(TOTAL_SUB_TIERS) - PRISMATIC_START_SCORE)
     return round(min(float(TOTAL_SUB_TIERS), score), 3)
 
 
@@ -360,15 +407,14 @@ def score_to_required_metric(
     age: int = 20,
 ) -> float:
     """Inverse of metric_to_score: returns metric required to hit target_score."""
-    bw_s = 1.0 if is_natural_rep_mode(exercise) else bw_scale_factor(bodyweight_lbs)
-    scale = bw_s * age_scale_factor(age)
-    lo = float(exercise["min_e1rm"]) * scale
-    hi = float(exercise["max_e1rm"]) * UNIVERSAL_CEILING_MULT * scale
+    lo, mid, hi = _exercise_bounds(exercise, bodyweight_lbs, age)
     if target_score <= 1.0:
         return lo * max(0.05, target_score)
-    curved = max(0.0, min(1.0, (target_score - 1.0) / (TOTAL_SUB_TIERS - 1.0)))
-    norm = curved ** (1.0 / CURVE_EXP)
-    return lo + norm * (hi - lo)
+    if target_score <= PRISMATIC_START_SCORE:
+        frac = max(0.0, min(1.0, (target_score - 1.0) / (PRISMATIC_START_SCORE - 1.0)))
+        return lo + (frac ** (1.0 / 0.92)) * (mid - lo)
+    frac2 = max(0.0, min(1.0, (target_score - PRISMATIC_START_SCORE) / (float(TOTAL_SUB_TIERS) - PRISMATIC_START_SCORE)))
+    return mid + (frac2 ** (1.0 / 0.95)) * (hi - mid)
 
 
 def score_to_rank(score: float | None) -> dict[str, Any]:
@@ -548,8 +594,10 @@ def evaluate_set(
 
     ore_id = rank["ore_id"]
     coach_lines = {
+        "feather": "Day one Feather—you showed up and started the journey! Every rep counts.",
         "wood": "Carving the foundation—lock in clean form and build momentum!",
         "stone": "Stone tier! You're hardening your base strength.",
+        "copper": "Copper heated up! Your muscles are starting to forge real power.",
         "bronze": "Bronze forged—real working strength is starting to show.",
         "silver": "Clean Silver power! Above average and climbing steadily.",
         "iron": "Tempered Iron! Serious, battle-tested strength.",
