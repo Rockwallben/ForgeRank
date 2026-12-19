@@ -20,9 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from ranking import build_game_state
-
-ACCOUNTS_LOCK = threading.Lock()
-SOCIAL_LOCK = threading.Lock()
+from storage import load_json_doc, save_json_doc
 
 USERNAME_RE = re.compile(r"^[a-z0-9_]{3,20}$")
 
@@ -73,24 +71,15 @@ def verify_password(password: str, salt_hex: str, hash_hex: str) -> bool:
 
 
 def load_accounts(accounts_file: Path) -> dict[str, Any]:
-    with ACCOUNTS_LOCK:
-        if not accounts_file.exists():
-            return {"users": {}, "sessions": {}}
-        try:
-            raw = json.loads(accounts_file.read_text(encoding="utf-8"))
-            return {
-                "users": raw.get("users", {}) if isinstance(raw.get("users"), dict) else {},
-                "sessions": raw.get("sessions", {}) if isinstance(raw.get("sessions"), dict) else {},
-            }
-        except Exception:
-            return {"users": {}, "sessions": {}}
+    raw = load_json_doc("accounts", accounts_file, lambda: {"users": {}, "sessions": {}})
+    return {
+        "users": raw.get("users", {}) if isinstance(raw.get("users"), dict) else {},
+        "sessions": raw.get("sessions", {}) if isinstance(raw.get("sessions"), dict) else {},
+    }
 
 
 def save_accounts(accounts_file: Path, db: dict[str, Any]) -> None:
-    with ACCOUNTS_LOCK:
-        tmp = accounts_file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(db, indent=2), encoding="utf-8")
-        tmp.replace(accounts_file)
+    save_json_doc("accounts", accounts_file, db)
 
 
 def signup_user(
@@ -196,24 +185,15 @@ def save_user_store(accounts_file: Path, username: str, user_store: dict[str, An
 # ==================== REAL FRIENDS & 2-WAY DM CHAT ====================
 
 def load_social(social_file: Path) -> dict[str, Any]:
-    with SOCIAL_LOCK:
-        if not social_file.exists():
-            return {"friends_by_user": {}, "threads": {}}
-        try:
-            raw = json.loads(social_file.read_text(encoding="utf-8"))
-            return {
-                "friends_by_user": raw.get("friends_by_user", {}) if isinstance(raw.get("friends_by_user"), dict) else {},
-                "threads": raw.get("threads", {}) if isinstance(raw.get("threads"), dict) else {},
-            }
-        except Exception:
-            return {"friends_by_user": {}, "threads": {}}
+    raw = load_json_doc("social", social_file, lambda: {"friends_by_user": {}, "threads": {}})
+    return {
+        "friends_by_user": raw.get("friends_by_user", {}) if isinstance(raw.get("friends_by_user"), dict) else {},
+        "threads": raw.get("threads", {}) if isinstance(raw.get("threads"), dict) else {},
+    }
 
 
 def save_social(social_file: Path, social_db: dict[str, Any]) -> None:
-    with SOCIAL_LOCK:
-        tmp = social_file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(social_db, indent=2), encoding="utf-8")
-        tmp.replace(social_file)
+    save_json_doc("social", social_file, social_db)
 
 
 def thread_key(u1: str, u2: str) -> str:

@@ -40,6 +40,7 @@ from social import (
     signup_user,
     toggle_friend,
 )
+from storage import storage_backend_name
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -198,7 +199,7 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
         path = parsed.path
 
         if path == "/api/health":
-            self._send_json({"ok": True})
+            self._send_json({"ok": True, "storage": storage_backend_name()})
             return
 
         if path == "/api/auth/me":
