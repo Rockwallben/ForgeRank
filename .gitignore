@@ -1,0 +1,14 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.tmp
+
+# Local user data & credentials (never commit private accounts or logs!)
+accounts_data.json
+social_data.json
+workout_data.json
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db

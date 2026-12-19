@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ForgeRank — Ore-Ranked Workout Game</title>
+  <link rel="stylesheet" href="/styles.css?v=9" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP PLAYER BAR ==================== -->
+    <header class="top-header" aria-label="Player status">
+      <button type="button" class="avatar-ring frame-cyan_core" id="header-avatar" title="Open your Profile">
+        <!-- Overall ore emblem or custom photo injected by JS -->
+      </button>
+      <div class="level-block">
+        <div class="level-top-row">
+          <div class="level-identity">
+            <span class="level-title" id="header-level">Lv. 1</span>
+            <span class="equipped-title-pill" id="header-title-pill">Rookie Lifter</span>
+          </div>
+          <span class="level-xp-caption" id="header-xp">0 / 150 XP</span>
+        </div>
+        <div class="xp-track" role="progressbar" aria-label="Level XP progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="header-xp-bar-wrap">
+          <div class="xp-fill" id="header-xp-fill"></div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="streak-badge" title="Daily workout streak">
+          <svg class="streak-flame" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.7 2.2c.4 2.7-.8 4.9-2.4 6.7-1.4 1.6-2.3 3.2-2.3 5.1 0 2.5 1.8 4.6 4.1 4.9-1.2-1.1-1.6-2.6-1.1-4.1.4-1.2 1.3-2.1 2.2-3 .5 1.4 1.6 2.3 2.1 3.7.4 1.2.2 2.4-.5 3.3 2.6-.9 4.2-3.5 4.2-6.5 0-3.9-2.6-7.7-6.3-10.1z"/>
+          </svg>
+          <span id="header-streak">0</span>
+        </div>
+        <button type="button" class="icon-btn" id="open-settings-btn" aria-label="Settings" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== NAVIGATION PILL TABS ==================== -->
+    <nav class="nav-tabs" role="tablist" aria-label="Main views">
+      <button type="button" class="nav-pill" role="tab" id="tab-bodygraph" aria-controls="panel-bodygraph" aria-selected="true" data-tab="bodygraph">Bodygraph</button>
+      <button type="button" class="nav-pill" role="tab" id="tab-exercises" aria-controls="panel-exercises" aria-selected="false" data-tab="exercises">Exercises</button>
+      <button type="button" class="nav-pill" role="tab" id="tab-quests" aria-controls="panel-quests" aria-selected="false" data-tab="quests">
+        Quests <span class="nav-notif-dot" id="notif-quests" hidden>0</span>
+      </button>
+      <button type="button" class="nav-pill" role="tab" id="tab-pass" aria-controls="panel-pass" aria-selected="false" data-tab="pass">
+        Pass &amp; Gear <span class="nav-notif-dot" id="notif-pass" hidden>0</span>
+      </button>
+      <button type="button" class="nav-pill" role="tab" id="tab-social" aria-controls="panel-social" aria-selected="false" data-tab="social">Social</button>
+      <button type="button" class="nav-pill" role="tab" id="tab-ranks" aria-controls="panel-ranks" aria-selected="false" data-tab="ranks">Ore Ranks</button>
+      <button type="button" class="nav-pill" role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="false" data-tab="summary">Summary</button>
+      <button type="button" class="nav-pill" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="false" data-tab="profile">Profile</button>
+    </nav>
+
+    <main>
+      <!-- ==================== TAB 1: BODYGRAPH (HOME) ==================== -->
+      <section id="panel-bodygraph" class="tab-panel" role="tabpanel" aria-labelledby="tab-bodygraph">
+        <div class="bodygraph-desktop-grid">
+          <div class="card">
+            <div class="bodygraph-stage" id="bodygraph-stage">
+              <div id="bodygraph-mount"></div>
+              <div class="bodygraph-tooltip" id="bodygraph-tooltip" hidden>
+                <div class="tooltip-muscle" id="tooltip-muscle"></div>
+                <div class="tooltip-rank" id="tooltip-rank"></div>
+              </div>
+            </div>
+
+            <div class="bodygraph-footer">
+              <div class="overall-rank-strip">
+                <span>Overall:</span>
+                <span id="overall-rank-badge"></span>
+              </div>
+              <div class="bodygraph-controls">
+                <button type="button" class="ghost-toggle" id="recovery-mode-btn" title="Switch Bodygraph to show Fresh vs Recovering muscles">Recovery View</button>
+                <button type="button" class="ghost-toggle" id="demo-ores-btn" title="Preview how ore gradients and Prismatic effects look">Ore Preview</button>
+                <button type="button" class="ghost-toggle" id="export-card-btn" title="Download a shareable PNG Player Card">Export Card</button>
+              </div>
+            </div>
+
+            <div class="recovery-suggest-bar" id="recovery-suggest-bar"></div>
+            <div class="ore-mini-legend" id="ore-mini-legend" aria-label="Ore rank color legend"></div>
+          </div>
+
+          <section class="muscle-list" id="muscle-breakdown-list" aria-label="Muscle rank breakdown"></section>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: EXERCISES ==================== -->
+      <section id="panel-exercises" class="tab-panel" role="tabpanel" aria-labelledby="tab-exercises" hidden>
+        <div class="category-switcher" id="category-switcher" role="tablist" aria-label="Workout categories"></div>
+        <div class="category-banner-row">
+          <div class="category-banner" id="category-banner"></div>
+          <button type="button" class="add-ex-btn" id="open-custom-ex-btn">+ Add Exercise</button>
+        </div>
+        <div class="filter-bar">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="search" id="exercise-search" class="search-input" placeholder="Search across all categories (e.g. bench, pushup, curl)..." aria-label="Search exercises" />
+          </div>
+          <div class="muscle-filter-chips" id="muscle-filter-chips" role="group" aria-label="Filter by muscle group"></div>
+        </div>
+        <div id="exercises-list-container"></div>
+      </section>
+
+      <!-- ==================== TAB 3: DAILY QUESTS & ACHIEVEMENTS ==================== -->
+      <section id="panel-quests" class="tab-panel" role="tabpanel" aria-labelledby="tab-quests" hidden>
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Daily Quests</h2>
+              <p class="card-subtitle" id="daily-quests-subtitle">Complete daily missions for extra XP and faster Battle Pass levels.</p>
+            </div>
+          </div>
+          <div class="quests-list" id="daily-quests-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Achievements &amp; Mastery Trophies</h2>
+              <p class="card-subtitle">Permanent milestones — many unlock exclusive Titles for your Inventory.</p>
+            </div>
+            <span class="pct-pill" id="achievements-count-pill">0 / 0</span>
+          </div>
+          <div class="achievements-grid" id="achievements-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: BATTLE PASS & INVENTORY ==================== -->
+      <section id="panel-pass" class="tab-panel" role="tabpanel" aria-labelledby="tab-pass" hidden>
+        <div class="sub-tabs" role="tablist">
+          <button type="button" class="sub-tab active" data-pass-sub="battlepass">Strength Battle Pass</button>
+          <button type="button" class="sub-tab" data-pass-sub="inventory">Inventory &amp; Titles</button>
+        </div>
+
+        <div id="subpanel-battlepass">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Strength Battle Pass — Season 1</h2>
+                <p class="card-subtitle">Level up from workouts, ranks, and Daily Quests to unlock Titles, Avatar Frames &amp; Motivational Forge Cards.</p>
+              </div>
+              <span class="pct-pill" id="bp-level-pill">Lv. 1 / 25</span>
+            </div>
+            <div class="bp-track-list" id="bp-track-list"></div>
+          </div>
+        </div>
+
+        <div id="subpanel-inventory" hidden>
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Titles</h2>
+                <p class="card-subtitle">Equip any unlocked Title to display it in your header and Player Card.</p>
+              </div>
+              <span class="pct-pill" id="inv-titles-count">1 / 25</span>
+            </div>
+            <div class="inv-grid" id="inv-titles-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Avatar Frames</h2>
+                <p class="card-subtitle">Transform your header avatar ring with Battle Pass frames.</p>
+              </div>
+              <span class="pct-pill" id="inv-frames-count">1 / 8</span>
+            </div>
+            <div class="inv-grid" id="inv-frames-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Motivational Forge Cards</h2>
+                <p class="card-subtitle">Mindset cards unlocked as you climb the Battle Pass.</p>
+              </div>
+              <span class="pct-pill" id="inv-cards-count">0 / 8</span>
+            </div>
+            <div class="forge-cards-grid" id="inv-cards-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: SOCIAL (SEARCH, FRIENDS & CHAT) ==================== -->
+      <section id="panel-social" class="tab-panel" role="tabpanel" aria-labelledby="tab-social" hidden>
+        <div class="sub-tabs" role="tablist">
+          <button type="button" class="sub-tab active" data-social-sub="discover">Find Players &amp; Friends</button>
+          <button type="button" class="sub-tab" data-social-sub="chat">Direct Messages</button>
+        </div>
+
+        <div id="subpanel-social-discover">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Find Real Players &amp; Friends</h2>
+                <p class="card-subtitle">Share your link with friends so they can sign up—then search their @username, add them, inspect their Bodygraph ranks, and chat live!</p>
+              </div>
+              <span class="pct-pill" id="social-friends-count">0 Friends</span>
+            </div>
+            <div class="share-link-banner" id="share-link-banner">
+              <div>
+                <div style="font-size:0.74rem;font-weight:700;color:var(--accent-cyan);text-transform:uppercase;letter-spacing:0.06em;">Invite Friends (Same Wi-Fi / LAN)</div>
+                <div id="share-lan-url" style="font-size:0.88rem;font-weight:700;color:#fff;margin-top:2px;">http://127.0.0.1:8765</div>
+              </div>
+              <button type="button" class="mini-log-btn" id="copy-share-url-btn">Copy Link</button>
+            </div>
+            <div class="search-input-wrap" style="margin-bottom:14px;">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input type="search" id="player-search-input" class="search-input" placeholder="Search real signed-up players by name or @username..." aria-label="Search players" />
+            </div>
+            <div class="social-players-grid" id="social-players-grid"></div>
+          </div>
+        </div>
+
+        <div id="subpanel-social-chat" hidden>
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Direct Messages</h2>
+                <p class="card-subtitle">Chat with your friends and lifters to stay motivated and share PRs.</p>
+              </div>
+            </div>
+            <div class="chat-shell">
+              <div class="chat-sidebar" id="chat-contacts-list"></div>
+              <div class="chat-main">
+                <div class="chat-main-header" id="chat-main-header">
+                  <span style="color:var(--text-secondary);font-size:0.86rem;">Select a player to start chatting</span>
+                </div>
+                <div class="chat-messages" id="chat-messages"></div>
+                <form class="chat-composer" id="chat-composer-form">
+                  <input type="text" id="chat-input" maxlength="300" placeholder="Send a message..." autocomplete="off" />
+                  <button type="submit" class="mini-log-btn" style="padding:9px 16px;">Send</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: ORE RANKS SHOWCASE ==================== -->
+      <section id="panel-ranks" class="tab-panel" role="tabpanel" aria-labelledby="tab-ranks" hidden>
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Ore Rank Ladder</h2>
+              <p class="card-subtitle">12 ores from Wood to Olympic — each rank has sub-tiers I, II, and III (36 total ranks).</p>
+            </div>
+          </div>
+          <div class="ore-ladder-grid" id="ore-ladder-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: SUMMARY, CHARTS & HISTORY ==================== -->
+      <section id="panel-summary" class="tab-panel" role="tabpanel" aria-labelledby="tab-summary" hidden>
+        <div class="stats-grid" id="summary-stats-grid"></div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Strength Progress Chart</h2>
+              <p class="card-subtitle">Watch your estimated 1RM or rep-score climb over time.</p>
+            </div>
+            <select id="chart-exercise-select" class="chart-select" aria-label="Select exercise for chart"></select>
+          </div>
+          <div id="exercise-chart-mount"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Last 7 Days Volume</h2>
+              <p class="card-subtitle">Total pounds moved across your sessions this week.</p>
+            </div>
+            <button type="button" class="ghost-toggle" id="summary-export-card-btn">Export Player Card</button>
+          </div>
+          <div id="weekly-chart-mount"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Recent Workout Logs</h2>
+              <p class="card-subtitle">Every logged set updates your personal records, XP, Quests, and Bodygraph.</p>
+            </div>
+          </div>
+          <div class="history-list" id="history-list"></div>
+        </div>
+      </section>
+      <!-- ==================== TAB 7: PROFILE ==================== -->
+      <section id="panel-profile" class="tab-panel" role="tabpanel" aria-labelledby="tab-profile" hidden>
+        <!-- Live Profile Showcase Card -->
+        <div class="card profile-hero-card">
+          <div class="profile-hero-top">
+            <div class="profile-avatar-lg frame-cyan_core" id="profile-avatar-lg"></div>
+            <div class="profile-identity">
+              <div class="profile-name-row">
+                <h2 class="profile-display-name" id="profile-display-name">Lifter</h2>
+                <span class="equipped-title-pill" id="profile-title-pill">Rookie Lifter</span>
+              </div>
+              <div class="profile-handle-row">
+                <span class="profile-handle" id="profile-handle">@no_username_yet</span>
+                <span class="profile-level-chip" id="profile-level-chip">Lv. 1</span>
+                <span id="profile-overall-badge"></span>
+              </div>
+              <div class="xp-track" style="margin-top:8px;">
+                <div class="xp-fill" id="profile-xp-fill" style="width:0%;"></div>
+              </div>
+              <div class="profile-xp-sub" id="profile-xp-sub">0 / 150 XP</div>
+            </div>
+          </div>
+
+          <blockquote class="profile-quote-box" id="profile-quote-box">
+            <p class="profile-quote-text" id="profile-quote-text">"Forging strength one rep at a time."</p>
+            <footer class="profile-quote-source" id="profile-quote-source">— Bio</footer>
+          </blockquote>
+
+          <div class="profile-showcase-grid" id="profile-showcase-grid"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;">
+            <button type="button" class="danger-btn" id="profile-logout-btn">Log Out / Switch Account</button>
+            <button type="button" class="ghost-toggle" id="profile-export-card-btn">Export Profile Card (PNG)</button>
+          </div>
+        </div>
+
+        <!-- Customize Profile Editor -->
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Customize Profile</h2>
+              <p class="card-subtitle">Set your Display Name, permanent @username, profile photo, Battle Pass quote/bio, and featured stats.</p>
+            </div>
+          </div>
+
+          <div class="profile-editor-stack">
+            <div class="inputs-grid">
+              <div class="field-group">
+                <label class="field-label" for="prof-display-name">Display Name</label>
+                <input type="text" id="prof-display-name" class="settings-input" maxlength="28" placeholder="Your Display Name" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="prof-username" id="prof-username-label">Account Username (Set Once)</label>
+                <input type="text" id="prof-username" class="settings-input" maxlength="20" placeholder="e.g. iron_ben" />
+                <span class="profile-field-hint" id="prof-username-hint">Letters, numbers, and underscores (3–20 chars). Locked once created!</span>
+              </div>
+            </div>
+
+            <!-- Profile Picture Controls -->
+            <div class="field-group">
+              <span class="field-label">Profile Picture</span>
+              <div class="avatar-picker-row">
+                <label class="btn-small" for="prof-avatar-file" style="cursor:pointer;">Upload From Files</label>
+                <input type="file" id="prof-avatar-file" accept="image/*" hidden />
+                <button type="button" class="btn-small" id="prof-use-rank-avatar-btn">Use Muscle Rank Emblem</button>
+                <span class="profile-field-hint" id="prof-avatar-status">Currently using Overall Muscle Rank Emblem</span>
+              </div>
+            </div>
+
+            <!-- Motivational Quote / Bio Picker -->
+            <div class="field-group">
+              <span class="field-label">Profile Motivational Quote / Bio</span>
+              <div class="variant-toggle" id="prof-quote-mode-toggle">
+                <button type="button" class="variant-btn active" data-quote-mode="card">Battle Pass Quote</button>
+                <button type="button" class="variant-btn" data-quote-mode="bio">Custom Bio</button>
+              </div>
+              <div id="prof-quote-card-wrap" style="margin-top:8px;">
+                <select id="prof-quote-card-select" class="settings-input"></select>
+                <span class="profile-field-hint" id="prof-quote-card-hint">Claim Tier 1 in Pass &amp; Gear to unlock David Goggins ("THEY DON'T KNOW ME SON!")!</span>
+              </div>
+              <div id="prof-custom-bio-wrap" style="margin-top:8px;" hidden>
+                <input type="text" id="prof-custom-bio" class="settings-input" maxlength="180" placeholder="Write your own bio or gym motto..." />
+              </div>
+            </div>
+
+            <!-- Extra Showcase Stats Toggles -->
+            <div class="field-group">
+              <span class="field-label">Featured Profile Stats (Pick up to 8)</span>
+              <div class="showcase-toggles-grid" id="prof-showcase-toggles"></div>
+            </div>
+
+            <button type="button" class="primary-cta" id="save-profile-btn">Save Profile</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== EXERCISE LOGGER MODAL (<dialog>) ==================== -->
+  <dialog id="exercise-dialog" class="app-dialog" closedby="any" aria-labelledby="ex-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <h1 class="dialog-title" id="ex-dialog-title">Exercise Name</h1>
+        <div class="dialog-meta-row">
+          <span class="tag-pill tag-pill-cat" id="ex-dialog-category">Special Workout</span>
+          <span class="tag-pill" id="ex-dialog-muscle">Chest</span>
+          <span class="tag-pill" id="ex-dialog-rx">3 Sets x 8–12 Reps</span>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="close-ex-dialog-btn" aria-label="Close modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <p class="exercise-desc" id="ex-dialog-desc"></p>
+
+      <!-- Video Form Guide -->
+      <div class="video-box" id="video-box">
+        <div class="video-actions-bar">
+          <div class="video-label">
+            <span class="yt-badge">YT</span>
+            <span>Form Video Guide</span>
+          </div>
+          <div class="video-btns">
+            <button type="button" class="btn-small" id="toggle-video-btn">Watch Here</button>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-small" id="open-youtube-link">Open YouTube ↗</a>
+          </div>
+        </div>
+        <div class="video-embed-wrap" id="video-embed-wrap" hidden></div>
+      </div>
+
+      <!-- Optional Variant Picker -->
+      <div class="field-group" id="variant-field-group" hidden>
+        <span class="field-label">Variation</span>
+        <div class="variant-toggle" id="variant-toggle"></div>
+      </div>
+
+      <!-- Weight & Reps Inputs -->
+      <div class="inputs-grid">
+        <div class="field-group">
+          <label class="field-label" for="input-weight" id="label-weight">Weight (lbs)</label>
+          <div class="stepper-box">
+            <button type="button" class="stepper-btn" id="weight-minus" aria-label="Decrease weight">−</button>
+            <input type="number" id="input-weight" class="stepper-input" min="0" max="1000" step="2.5" value="15" autofocus />
+            <button type="button" class="stepper-btn" id="weight-plus" aria-label="Increase weight">+</button>
+          </div>
+          <div class="preset-chips" id="weight-presets"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-reps" id="label-reps">Reps (Best Set)</label>
+          <div class="stepper-box">
+            <button type="button" class="stepper-btn" id="reps-minus" aria-label="Decrease reps">−</button>
+            <input type="number" id="input-reps" class="stepper-input" min="1" max="600" step="1" value="10" />
+            <button type="button" class="stepper-btn" id="reps-plus" aria-label="Increase reps">+</button>
+          </div>
+          <div class="preset-chips" id="reps-presets">
+            <button type="button" class="preset-chip" data-reps="5">5</button>
+            <button type="button" class="preset-chip" data-reps="8">8</button>
+            <button type="button" class="preset-chip" data-reps="10">10</button>
+            <button type="button" class="preset-chip" data-reps="12">12</button>
+            <button type="button" class="preset-chip" data-reps="15">15</button>
+            <button type="button" class="preset-chip" data-reps="20">20</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="input-sets">Sets Completed</label>
+        <div class="preset-chips" id="sets-picker">
+          <button type="button" class="preset-chip" data-sets="1">1 Set</button>
+          <button type="button" class="preset-chip" data-sets="2">2 Sets</button>
+          <button type="button" class="preset-chip active" data-sets="3">3 Sets</button>
+          <button type="button" class="preset-chip" data-sets="4">4 Sets</button>
+          <button type="button" class="preset-chip" data-sets="5">5 Sets</button>
+        </div>
+        <input type="hidden" id="input-sets" value="3" />
+      </div>
+
+      <!-- Live Math Rank & Progression Output -->
+      <div class="rank-analyzer-card" id="rank-analyzer-card">
+        <div class="analyzer-top">
+          <div>
+            <div class="analyzer-heading">Live Rank Analysis</div>
+            <div class="analyzer-e1rm" id="analyzer-e1rm">Est. 1RM: —</div>
+          </div>
+          <div id="analyzer-rank-badge"></div>
+        </div>
+        <div class="muscle-progress-row" style="margin-top: 2px;">
+          <div class="progress-track">
+            <div class="progress-fill" id="analyzer-progress-fill" style="width: 0%;"></div>
+          </div>
+          <span class="pct-pill" id="analyzer-progress-pct">0%</span>
+        </div>
+        <p class="analyzer-coach" id="analyzer-coach"></p>
+        <div class="analyzer-next-tip" id="analyzer-next-tip"></div>
+      </div>
+
+      <!-- Mini Exercise History Trend (shown when 2+ logs exist) -->
+      <div id="modal-mini-chart" hidden></div>
+
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button type="button" class="primary-cta" id="save-log-btn">Log Set &amp; Claim Rank</button>
+        <button type="button" class="danger-btn" id="delete-custom-ex-btn" hidden title="Delete custom exercise">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== CUSTOM EXERCISE CREATOR MODAL ==================== -->
+  <dialog id="custom-ex-dialog" class="app-dialog" closedby="any" aria-labelledby="custom-ex-title">
+    <div class="dialog-header">
+      <div>
+        <h1 class="dialog-title" id="custom-ex-title">Create Custom Exercise</h1>
+        <p class="card-subtitle">Add your own exercise to Special Workout, Natural, or Powerlifting.</p>
+      </div>
+      <button type="button" class="icon-btn" id="close-custom-ex-btn" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="field-group">
+        <label class="field-label" for="ce-name">Exercise Name</label>
+        <input type="text" id="ce-name" class="settings-input" maxlength="60" placeholder="e.g. Incline Dumbbell Press" autofocus />
+      </div>
+
+      <div class="inputs-grid">
+        <div class="field-group">
+          <label class="field-label" for="ce-category">Category</label>
+          <select id="ce-category" class="settings-input">
+            <option value="special">Special Workout</option>
+            <option value="natural">Natural</option>
+            <option value="powerlifting">Powerlifting</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ce-muscle">Target Muscle</label>
+          <select id="ce-muscle" class="settings-input">
+            <option value="chest">Chest</option>
+            <option value="back">Back</option>
+            <option value="abs">Abs &amp; Core</option>
+            <option value="triceps">Triceps</option>
+            <option value="biceps">Biceps</option>
+            <option value="forearms">Forearms</option>
+            <option value="shoulders">Shoulders</option>
+            <option value="legs">Legs</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="ce-preset">Strength Scale Preset</label>
+        <select id="ce-preset" class="settings-input">
+          <option value="isolation">Light Dumbbell / Isolation (e.g. Curls, Raises)</option>
+          <option value="compound" selected>Heavy Dumbbell / Compound (e.g. Presses, Rows)</option>
+          <option value="barbell">Heavy Barbell Lift (e.g. Barbell Rows, OHP)</option>
+          <option value="bodyweight">Bodyweight / Reps (+ Optional Weight)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="ce-prescription">Sets &amp; Reps Goal</label>
+        <input type="text" id="ce-prescription" class="settings-input" value="3 Sets x 8–12 Reps | 60s Rest" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="ce-video">YouTube Video Link (Optional)</label>
+        <input type="url" id="ce-video" class="settings-input" placeholder="https://www.youtube.com/watch?v=..." />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="ce-desc">Notes / Form Instructions</label>
+        <input type="text" id="ce-desc" class="settings-input" placeholder="Quick cue or setup notes..." />
+      </div>
+
+      <button type="button" class="primary-cta" id="submit-custom-ex-btn">Add Exercise to Game</button>
+    </div>
+  </dialog>
+
+  <!-- ==================== INSPECT OTHER PLAYER PROFILE MODAL ==================== -->
+  <dialog id="player-profile-dialog" class="app-dialog" closedby="any" aria-labelledby="inspect-player-name">
+    <div class="dialog-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="avatar-ring frame-cyan_core" id="inspect-avatar" style="width:52px;height:52px;"></div>
+        <div>
+          <h1 class="dialog-title" id="inspect-player-name">Player Name</h1>
+          <div class="dialog-meta-row">
+            <span class="profile-handle" id="inspect-handle">@username</span>
+            <span class="equipped-title-pill" id="inspect-title">Title</span>
+            <span class="profile-level-chip" id="inspect-level">Lv. 1</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="close-inspect-dialog-btn" aria-label="Close player profile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <blockquote class="profile-quote-box" style="margin:0;">
+        <p class="profile-quote-text" id="inspect-quote"></p>
+        <footer class="profile-quote-source" id="inspect-quote-source"></footer>
+      </blockquote>
+
+      <div class="stats-grid" id="inspect-stats-grid" style="margin-bottom:0;"></div>
+
+      <div>
+        <div class="field-label" style="margin-bottom:8px;">Muscle Ore Ranks</div>
+        <div class="inspect-muscles-grid" id="inspect-muscles-grid"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="primary-cta" id="inspect-friend-btn" style="flex:1;">Add Friend</button>
+        <button type="button" class="btn-small" id="inspect-chat-btn" style="padding:12px 18px;font-size:0.9rem;">Message</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== SETTINGS MODAL (<dialog>) ==================== -->
+  <dialog id="settings-dialog" class="app-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-header">
+      <div>
+        <h1 class="dialog-title" id="settings-title">Profile &amp; Settings</h1>
+        <p class="card-subtitle">Calibrates bodyweight exercises, age boost &amp; audio.</p>
+      </div>
+      <button type="button" class="icon-btn" id="close-settings-btn" aria-label="Close settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="field-group">
+        <label class="field-label" for="set-player-name">Player Name</label>
+        <input type="text" id="set-player-name" class="settings-input" maxlength="24" placeholder="Lifter" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="set-bodyweight">Bodyweight (lbs)</label>
+        <input type="number" id="set-bodyweight" class="settings-input" min="80" max="350" step="1" value="155" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="set-age">Age (Years)</label>
+        <input type="number" id="set-age" class="settings-input" min="10" max="99" step="1" value="20" />
+        <div class="analyzer-next-tip" id="age-boost-preview" style="margin-top: 2px;">Age 20 — Peak Prime (Standard difficulty)</div>
+      </div>
+
+      <label class="sound-toggle-row">
+        <span>Rank-Up &amp; Forge Sound Effects</span>
+        <input type="checkbox" id="set-sound-enabled" checked />
+      </label>
+
+      <button type="button" class="primary-cta" id="save-settings-btn">Save Settings</button>
+
+      <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.08); margin: 4px 0;" />
+
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+        <span style="font-size: 0.82rem; color: var(--text-secondary);">Start fresh and clear all saved logs?</span>
+        <button type="button" class="danger-btn" id="reset-data-btn">Reset All Data</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== FULL-SCREEN FORGE CELEBRATION OVERLAY ==================== -->
+  <div id="celebration-overlay" class="celebration-overlay" hidden>
+    <div class="celebration-card">
+      <div class="cel-sparks" id="cel-sparks"></div>
+      <div class="cel-emblem" id="cel-emblem"></div>
+      <div class="cel-kicker" id="cel-kicker">NEW ORE UNLOCKED</div>
+      <div class="cel-title" id="cel-title">DIAMOND I</div>
+      <div id="cel-badge-slot"></div>
+      <div class="cel-sub" id="cel-sub">Your strength is forging a legend.</div>
+      <button type="button" class="primary-cta" id="cel-dismiss-btn" style="max-width:220px;margin-top:8px;">Let's Go!</button>
+    </div>
+  </div>
+
+  <!-- ==================== SIGN UP / LOG IN GATE SCREEN ==================== -->
+  <div id="auth-overlay" class="auth-overlay" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">FORGERANK</div>
+      <h1 class="auth-heading" id="auth-heading">Create Your Account</h1>
+      <p class="auth-sub" id="auth-sub">Sign up with your own @username so friends can find your profile, add you, and message you.</p>
+
+      <div class="sub-tabs" style="margin-bottom:14px;">
+        <button type="button" class="sub-tab active" data-auth-mode="signup">Sign Up</button>
+        <button type="button" class="sub-tab" data-auth-mode="login">Log In</button>
+      </div>
+
+      <form id="auth-form" class="profile-editor-stack" style="gap:12px;">
+        <div class="field-group" id="auth-display-wrap">
+          <label class="field-label" for="auth-display-name">Display Name</label>
+          <input type="text" id="auth-display-name" class="settings-input" maxlength="28" placeholder="e.g. Ben" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="auth-username">Username (@handle)</label>
+          <input type="text" id="auth-username" class="settings-input" maxlength="20" placeholder="e.g. iron_ben" required autocomplete="username" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="auth-password">Password</label>
+          <input type="password" id="auth-password" class="settings-input" minlength="4" placeholder="At least 4 characters" required autocomplete="current-password" />
+        </div>
+        <div id="auth-error-msg" style="color:#fda4af;font-size:0.82rem;font-weight:600;" hidden></div>
+        <button type="submit" class="primary-cta" id="auth-submit-btn">Create Account &amp; Enter ForgeRank</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Layer -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="/bodygraph.js?v=9"></script>
+  <script src="/features.js?v=9"></script>
+  <script src="/app.js?v=9"></script>
+</body>
+</html>

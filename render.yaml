@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: forgerank-workout-game
+    runtime: python
+    buildCommand: ""
+    startCommand: python app.py --no-browser
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
