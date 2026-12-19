@@ -269,6 +269,7 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
                 {
                     "authenticated": True,
                     "username": msg,
+                    "token": token,
                     "lan_url": self._lan_share_url(),
                     "state": build_game_state(store),
                     "social": build_social_payload(ACCOUNTS_FILE, SOCIAL_FILE, msg),
@@ -292,9 +293,31 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
                 {
                     "authenticated": True,
                     "username": msg,
+                    "token": token,
                     "lan_url": self._lan_share_url(),
                     "state": build_game_state(store),
                     "social": build_social_payload(ACCOUNTS_FILE, SOCIAL_FILE, msg),
+                },
+                set_cookie=cookie,
+            )
+            return
+
+        if path == "/api/auth/switch":
+            token = str(body.get("token", "")).strip()
+            target_u = get_session_username(ACCOUNTS_FILE, token)
+            if not target_u:
+                self._send_json({"error": "Saved session expired. Please sign in again."}, HTTPStatus.UNAUTHORIZED)
+                return
+            cookie = f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000"
+            store = get_user_store(ACCOUNTS_FILE, target_u)
+            self._send_json(
+                {
+                    "authenticated": True,
+                    "username": target_u,
+                    "token": token,
+                    "lan_url": self._lan_share_url(),
+                    "state": build_game_state(store),
+                    "social": build_social_payload(ACCOUNTS_FILE, SOCIAL_FILE, target_u),
                 },
                 set_cookie=cookie,
             )
@@ -374,6 +397,7 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
                 "reps": reps,
                 "sets": sets,
                 "variant": variant,
+                "is_pr_entry": bool(body.get("is_pr_entry", False)),
             }
             store["history"].append(entry)
             save_user_store(ACCOUNTS_FILE, u, store)

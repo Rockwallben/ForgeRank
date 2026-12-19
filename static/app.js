@@ -37,8 +37,64 @@
 
   let currentExercise = null;
   let currentVariant = null;
+  let currentPlMode = "normal";
   let previewTimer = null;
   let resetArmed = false;
+  let addingAccountMode = false;
+
+  const LINKED_ACCOUNTS_KEY = "forgerank_linked_accounts";
+
+  function loadLinkedAccounts() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LINKED_ACCOUNTS_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveLinkedAccount(username, displayName, token) {
+    if (!username || !token) return;
+    const list = loadLinkedAccounts().filter((a) => a.username !== username);
+    list.unshift({ username, display_name: displayName || username, token });
+    localStorage.setItem(LINKED_ACCOUNTS_KEY, JSON.stringify(list.slice(0, 8)));
+  }
+
+  function removeLinkedAccount(username) {
+    const list = loadLinkedAccounts().filter((a) => a.username !== username);
+    localStorage.setItem(LINKED_ACCOUNTS_KEY, JSON.stringify(list));
+  }
+
+  function renderConnectedAccounts() {
+    const wrap = $("#settings-accounts-list");
+    if (!wrap) return;
+    const currentU = gameState?.player?.username || "";
+    const linked = loadLinkedAccounts();
+    if (!linked.length) {
+      wrap.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);">Click <strong>+ Connect Account</strong> to link another account for 1-click switching!</div>`;
+      return;
+    }
+    wrap.innerHTML = linked
+      .map((acc) => {
+        const isCurrent = acc.username === currentU;
+        const rightHtml = isCurrent
+          ? `<span class="claimed-tag">Active</span>`
+          : `<div style="display:flex;gap:6px;">
+               <button type="button" class="mini-log-btn" data-switch-account="${escHtml(acc.username)}">Switch</button>
+               <button type="button" class="delete-entry-btn" data-unlink-account="${escHtml(acc.username)}" title="Remove saved account">✕</button>
+             </div>`;
+        return `
+          <div class="connected-acc-row${isCurrent ? " is-active" : ""}">
+            <div>
+              <div style="font-size:0.86rem;font-weight:700;color:#fff;">${escHtml(acc.display_name || acc.username)}</div>
+              <div style="font-size:0.74rem;color:var(--accent-cyan);">@${escHtml(acc.username)}</div>
+            </div>
+            ${rightHtml}
+          </div>
+        `;
+      })
+      .join("");
+  }
 
   // Profile editor local draft state
   let draftAvatarMode = "rank";
@@ -382,12 +438,17 @@
                 : ex.custom
                 ? `<span class="mini-cat-tag" style="margin-left:0;margin-bottom:6px;">Custom</span>`
                 : "";
+            const prBtn =
+              ex.category === "powerlifting"
+                ? `<span role="button" tabindex="0" class="pr-quick-btn" data-open-exercise-pr="${escHtml(ex.id)}">🏆 Log 1RM PR</span>`
+                : "";
             return `
               <button type="button" class="exercise-card" data-open-exercise="${escHtml(ex.id)}">
                 <div>
                   ${catPill}
                   <div class="ex-card-title">${escHtml(ex.name)}</div>
                   <div class="ex-card-rx">${escHtml(ex.prescription)}</div>
+                  ${prBtn}
                 </div>
                 <div class="ex-card-bottom">
                   <span class="ex-card-best">${escHtml(bestLabel)}</span>
@@ -622,11 +683,15 @@
     historyWrap.innerHTML = gameState.history
       .map((item) => {
         const dt = item.timestamp ? new Date(item.timestamp).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+        const prPill = item.is_pr_entry ? `<span class="pr-entry-pill">🏆 1RM PR</span>` : "";
+        const metaTxt = item.is_pr_entry
+          ? `1-Rep Max PR @ ${item.weight_lbs} lbs • ${dt}`
+          : `${item.sets} sets × ${item.reps} @ ${item.weight_lbs} lbs • ${dt}`;
         return `
           <div class="history-item">
             <div class="history-main">
-              <div class="history-title">${escHtml(item.exercise_name)}</div>
-              <div class="history-meta">${item.sets} sets × ${item.reps} @ ${item.weight_lbs} lbs • ${escHtml(dt)}</div>
+              <div class="history-title">${escHtml(item.exercise_name)}${prPill}</div>
+              <div class="history-meta">${escHtml(metaTxt)}</div>
             </div>
             ${renderOreBadge(item.rank, true)}
             <button type="button" class="delete-entry-btn" data-delete-log="${escHtml(item.id)}" title="Delete entry">✕</button>
@@ -1024,7 +1089,25 @@
 
   /* ==================== EXERCISE MODAL & LIVE MATH PREVIEW ==================== */
 
-  function openExerciseModal(exerciseId) {
+  function applyPlModeUI(mode) {
+    currentPlMode = mode;
+    const isPR = mode === "pr1rm";
+    $$("#pl-pr-mode-toggle .variant-btn").forEach((b) => b.classList.toggle("active", b.dataset.plMode === mode));
+    $("#reps-field-group").hidden = isPR;
+    $("#sets-field-group").hidden = isPR;
+    if (isPR) {
+      $("#input-reps").value = "1";
+      $("#input-sets").value = "1";
+      $("#label-weight").textContent = "1-Rep Max PR Weight (lbs)";
+      $("#save-log-btn").textContent = "🏆 Log 1-Rep Max PR";
+    } else {
+      $("#label-weight").textContent = currentExercise?.weight_label || "Weight (lbs)";
+      $("#save-log-btn").textContent = "Log Set & Claim Rank";
+    }
+    schedulePreview();
+  }
+
+  function openExerciseModal(exerciseId, startInPrMode = false) {
     const ex = gameState.exercises.find((item) => item.id === exerciseId);
     if (!ex) return;
     currentExercise = ex;
@@ -1097,6 +1180,19 @@
 
     $("#delete-custom-ex-btn").hidden = !ex.custom;
 
+    // Powerlifting 1-Rep PR Mode toggle
+    const plGroup = $("#pl-pr-mode-group");
+    if (ex.category === "powerlifting") {
+      plGroup.hidden = false;
+      applyPlModeUI(startInPrMode ? "pr1rm" : "normal");
+    } else {
+      plGroup.hidden = true;
+      currentPlMode = "normal";
+      $("#reps-field-group").hidden = false;
+      $("#sets-field-group").hidden = false;
+      $("#save-log-btn").textContent = "Log Set & Claim Rank";
+    }
+
     $("#exercise-dialog").showModal();
     requestLivePreview();
   }
@@ -1164,9 +1260,10 @@
         body: JSON.stringify({
           exercise_id: currentExercise.id,
           weight_lbs: weight,
-          reps,
-          sets,
+          reps: currentPlMode === "pr1rm" ? 1 : reps,
+          sets: currentPlMode === "pr1rm" ? 1 : sets,
           variant: currentVariant,
+          is_pr_entry: currentPlMode === "pr1rm",
         }),
       });
 
@@ -1419,6 +1516,10 @@
         gameState = res.state;
         socialState = res.social;
         lanShareUrl = res.lan_url || lanShareUrl;
+        if (res.token && res.username) {
+          saveLinkedAccount(res.username, res.state?.player?.name || res.username, res.token);
+        }
+        addingAccountMode = false;
         $("#auth-overlay").hidden = true;
         $("#auth-password").value = "";
         renderAll();
@@ -1432,20 +1533,41 @@
     });
 
     const handleLogout = async () => {
+      const prevU = gameState?.player?.username;
       try {
         await api("/api/auth/logout", { method: "POST", body: "{}" });
       } catch {}
+      if (prevU) removeLinkedAccount(prevU);
       stopSocialPolling();
       const sDlg = $("#settings-dialog");
       if (sDlg?.open) sDlg.close();
       gameState = null;
       socialState = null;
       activeChatUsername = "";
+      addingAccountMode = false;
       setAuthMode("login");
       $("#auth-overlay").hidden = false;
     };
     $("#profile-logout-btn").addEventListener("click", handleLogout);
     $("#settings-logout-btn").addEventListener("click", handleLogout);
+
+    // Connect another account WITHOUT logging out / revoking current account's saved session!
+    $("#settings-add-account-btn").addEventListener("click", () => {
+      const sDlg = $("#settings-dialog");
+      if (sDlg?.open) sDlg.close();
+      addingAccountMode = true;
+      setAuthMode("login");
+      $("#auth-heading").textContent = "Connect Another Account";
+      $("#auth-sub").textContent = "Log in or sign up to link another account for 1-click switching in Settings.";
+      $("#auth-overlay").hidden = false;
+    });
+
+    // Powerlifting 1RM PR mode toggle inside Exercise modal
+    $("#pl-pr-mode-toggle").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pl-mode]");
+      if (!btn) return;
+      applyPlModeUI(btn.dataset.plMode);
+    });
 
     $("#copy-share-url-btn").addEventListener("click", async () => {
       const urlToCopy = $("#share-lan-url")?.textContent?.trim() || lanShareUrl || window.location.origin;
@@ -1560,8 +1682,48 @@
         renderChatPanel();
         return;
       }
+      const prOpenBtn = e.target.closest("[data-open-exercise-pr]");
+      if (prOpenBtn) {
+        e.stopPropagation();
+        openExerciseModal(prOpenBtn.dataset.openExercisePr, true);
+        return;
+      }
+
       const openBtn = e.target.closest("[data-open-exercise]");
-      if (openBtn) { openExerciseModal(openBtn.dataset.openExercise); return; }
+      if (openBtn) { openExerciseModal(openBtn.dataset.openExercise, false); return; }
+
+      const switchAccBtn = e.target.closest("[data-switch-account]");
+      if (switchAccBtn) {
+        const targetU = switchAccBtn.dataset.switchAccount;
+        const acc = loadLinkedAccounts().find((a) => a.username === targetU);
+        if (!acc) return;
+        try {
+          const res = await api("/api/auth/switch", {
+            method: "POST",
+            body: JSON.stringify({ token: acc.token }),
+          });
+          gameState = res.state;
+          socialState = res.social;
+          saveLinkedAccount(res.username, res.state?.player?.name || res.username, res.token);
+          renderAll();
+          renderConnectedAccounts();
+          $("#settings-dialog").close();
+          window.ForgeSFX.playClaim();
+          showToast(`Switched to @${res.username}!`, "All stats, ranks, and chats loaded instantly.", true);
+        } catch (err) {
+          removeLinkedAccount(targetU);
+          renderConnectedAccounts();
+          showToast("Session expired", `Please sign in to @${targetU} again.`);
+        }
+        return;
+      }
+
+      const unlinkBtn = e.target.closest("[data-unlink-account]");
+      if (unlinkBtn) {
+        removeLinkedAccount(unlinkBtn.dataset.unlinkAccount);
+        renderConnectedAccounts();
+        return;
+      }
 
       const catBtn = e.target.closest("[data-category-filter]");
       if (catBtn) {
@@ -1838,6 +2000,7 @@
       $("#set-age").value = String(curAge);
       $("#set-sound-enabled").checked = gameState.settings.sound_enabled !== false;
       updateAgeBoostPreview(curAge);
+      renderConnectedAccounts();
       settingsDialog.showModal();
     });
     $("#set-age").addEventListener("input", (e) => updateAgeBoostPreview(e.target.value));

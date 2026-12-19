@@ -632,6 +632,7 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
             "exercise_name": ex_by_id[ex_id]["name"],
             "muscle": ex_by_id[ex_id]["muscle"],
             "category": ex_by_id[ex_id]["category"],
+            "is_pr_entry": bool(item.get("is_pr_entry", False)),
             **eval_res,
         }
         enriched_history.append(record)

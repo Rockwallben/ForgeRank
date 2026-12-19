@@ -2698,3 +2698,56 @@ dialog.app-dialog[open] {
   border: 1px solid rgba(87, 226, 248, 0.28);
   flex-wrap: wrap;
 }
+
+
+/* ==================== CONNECTED ACCOUNTS & 1RM PR BUTTON ==================== */
+.connected-accounts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.connected-acc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-subtle);
+}
+
+.connected-acc-row.is-active {
+  border-color: rgba(87, 226, 248, 0.45);
+  background: rgba(87, 226, 248, 0.09);
+}
+
+.pr-quick-btn {
+  margin-top: 8px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 215, 0, 0.52);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(245, 158, 11, 0.08));
+  color: #fef08a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  align-self: flex-start;
+}
+
+.pr-quick-btn:hover {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.32), rgba(245, 158, 11, 0.18));
+}
+
+.pr-entry-pill {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  margin-left: 6px;
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
