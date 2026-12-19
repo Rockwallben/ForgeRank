@@ -100,7 +100,9 @@ TITLES_CATALOG: list[dict[str, Any]] = [
     {"id": "all_diamond", "name": "Diamond Unbreakable", "rarity": "diamond", "source": "All 8 Muscles Diamond+"},
     {"id": "all_prismatic", "name": "Prismatic God", "rarity": "prismatic", "source": "All 8 Muscles Prismatic+"},
     {"id": "all_symetrical", "name": "Symetrical Perfection", "rarity": "symetrical", "source": "All 8 Muscles Symetrical+"},
-    {"id": "all_olympic", "name": "Mr. Olympia", "rarity": "olympic", "source": "All 8 Muscles Olympic"},
+    {"id": "all_olympic", "name": "Mr. Olympia", "rarity": "olympic", "source": "All 8 Muscles Olympic+"},
+    {"id": "all_champion", "name": "World Champion", "rarity": "champion", "source": "All 8 Muscles Champion+"},
+    {"id": "all_universal", "name": "MR UNIVERSE", "rarity": "universal", "source": "All 8 Muscles Universal"},
     # Special Achievement Titles
     {"id": "streak_demon", "name": "Streak Demon", "rarity": "ruby", "source": "7-Day Workout Streak"},
     {"id": "pushup_machine", "name": "Calisthenics Beast", "rarity": "emerald", "source": "50+ Push-Ups in One Set"},
@@ -413,6 +415,8 @@ def compute_achievements(
         (9, "prismatic", "All-Prismatic Mythic", "all_prismatic", 1000),
         (10, "symetrical", "All-Symetrical Physique", "all_symetrical", 1350),
         (11, "olympic", "Mr. Olympia — All-Olympic", "all_olympic", 2000),
+        (12, "champion", "World Champion — All-Champion", "all_champion", 2800),
+        (13, "universal", "MR UNIVERSE — All-Universal", "all_universal", 5000),
     ]
     for ore_idx, ore_id, label, title_id, xp_val in mastery_defs:
         count_at = sum(1 for m in muscles_out if m["rank"]["ranked"] and m["rank"]["ore_index"] >= ore_idx)

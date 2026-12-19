@@ -100,6 +100,33 @@ window.ForgeBodygraph = (() => {
       <circle cx="12" cy="12" r="6.8" fill="url(#ico-hollow-core)" stroke="#f5d0fe" stroke-width="1.3"/>
       <circle cx="12" cy="12" r="2.4" fill="#ffffff" opacity="0.9"/>
     </svg>`,
+    champion: `<svg viewBox="0 0 24 24" class="ore-emblem" aria-hidden="true">
+      <defs>
+        <linearGradient id="ico-champion" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fffbeb"/>
+          <stop offset="40%" stop-color="#fbbf24"/>
+          <stop offset="78%" stop-color="#ea580c"/>
+          <stop offset="100%" stop-color="#451a03"/>
+        </linearGradient>
+      </defs>
+      <path d="M3 17.5L4.5 7l4.5 4.2L12 4l3 7.2L19.5 7 21 17.5H3z" fill="url(#ico-champion)" stroke="#fef08a" stroke-width="1.35" stroke-linejoin="round"/>
+      <rect x="3.5" y="18.2" width="17" height="2.6" rx="1.2" fill="#f97316" stroke="#fef08a" stroke-width="0.9"/>
+      <circle cx="12" cy="13.5" r="1.6" fill="#ffffff"/>
+    </svg>`,
+    universal: `<svg viewBox="0 0 24 24" class="ore-emblem ore-emblem-universal" aria-hidden="true">
+      <defs>
+        <radialGradient id="ico-univ-core" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="30%" stop-color="#00f5ff"/>
+          <stop offset="68%" stop-color="#d946ef"/>
+          <stop offset="100%" stop-color="#090024"/>
+        </radialGradient>
+      </defs>
+      <circle cx="12" cy="12" r="9.8" fill="url(#ico-univ-core)" stroke="#67e8f9" stroke-width="1.2"/>
+      <ellipse cx="12" cy="12" rx="10.2" ry="3.8" transform="rotate(-28 12 12)" fill="none" stroke="#fde047" stroke-width="1.35"/>
+      <ellipse cx="12" cy="12" rx="10.2" ry="3.8" transform="rotate(32 12 12)" fill="none" stroke="#f0abfc" stroke-width="1.1" opacity="0.9"/>
+      <circle cx="12" cy="12" r="2.7" fill="#ffffff"/>
+    </svg>`,
   };
 
   function getOreIcon(oreId) {
@@ -226,6 +253,38 @@ window.ForgeBodygraph = (() => {
             </stop>
           </linearGradient>
 
+          <!-- Champion — Solar Obsidian & Molten Gold-Orange Crown -->
+          <linearGradient id="ore-fill-champion" x1="0%" y1="0%" x2="100%" y2="100%" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fffbeb">
+              <animate attributeName="stop-color" values="#fffbeb;#f59e0b;#ea580c;#fbbf24;#fffbeb" dur="3.0s" repeatCount="indefinite"/>
+            </stop>
+            <stop offset="48%" stop-color="#f97316">
+              <animate attributeName="stop-color" values="#f97316;#fde047;#b45309;#f97316;#f97316" dur="3.0s" repeatCount="indefinite"/>
+            </stop>
+            <stop offset="100%" stop-color="#451a03">
+              <animate attributeName="stop-color" values="#451a03;#c2410c;#7c2d12;#451a03;#451a03" dur="3.0s" repeatCount="indefinite"/>
+            </stop>
+          </linearGradient>
+
+          <!-- Universal — INSANE Cosmic Supernova Nebula Plasma -->
+          <linearGradient id="ore-fill-universal" x1="0%" y1="0%" x2="100%" y2="100%" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00f5ff">
+              <animate attributeName="stop-color" values="#00f5ff;#d946ef;#fde047;#38bdf8;#00f5ff" dur="2.2s" repeatCount="indefinite"/>
+            </stop>
+            <stop offset="28%" stop-color="#1e0542">
+              <animate attributeName="stop-color" values="#1e0542;#7c3aed;#090024;#c026d3;#1e0542" dur="2.2s" repeatCount="indefinite"/>
+            </stop>
+            <stop offset="56%" stop-color="#f0abfc">
+              <animate attributeName="stop-color" values="#f0abfc;#00f5ff;#f43f5e;#fde047;#f0abfc" dur="2.2s" repeatCount="indefinite"/>
+            </stop>
+            <stop offset="82%" stop-color="#4c1d95">
+              <animate attributeName="stop-color" values="#4c1d95;#0284c7;#a21caf;#090024;#4c1d95" dur="2.2s" repeatCount="indefinite"/>
+            </stop>
+            <stop offset="100%" stop-color="#fde047">
+              <animate attributeName="stop-color" values="#fde047;#00f5ff;#d946ef;#ffffff;#fde047" dur="2.2s" repeatCount="indefinite"/>
+            </stop>
+          </linearGradient>
+
           <!-- Recovery Mode Fills -->
           <linearGradient id="rec-fill-fresh" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#34d399"/>
@@ -269,6 +328,17 @@ window.ForgeBodygraph = (() => {
             <feMerge>
               <feMergeNode in="satBlur"/>
               <feMergeNode in="satBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <filter id="glow-universal" x="-55%" y="-55%" width="210%" height="210%">
+            <feGaussianBlur stdDeviation="8.5" result="outerBlur"/>
+            <feGaussianBlur stdDeviation="3.2" result="innerBlur"/>
+            <feColorMatrix in="outerBlur" type="saturate" values="2.6" result="cosmicBlur"/>
+            <feMerge>
+              <feMergeNode in="cosmicBlur"/>
+              <feMergeNode in="cosmicBlur"/>
+              <feMergeNode in="innerBlur"/>
               <feMergeNode in="SourceGraphic"/>
             </feMerge>
           </filter>
@@ -437,7 +507,9 @@ window.ForgeBodygraph = (() => {
       el.setAttribute("fill", `url(#ore-fill-${oreId})`);
       el.dataset.ore = oreId;
 
-      if (oreId === "olympic") {
+      if (oreId === "universal") {
+        el.setAttribute("filter", "url(#glow-universal)");
+      } else if (oreId === "olympic" || oreId === "champion") {
         el.setAttribute("filter", "url(#glow-olympic)");
       } else if (oreId === "prismatic") {
         el.setAttribute("filter", "url(#glow-prismatic)");

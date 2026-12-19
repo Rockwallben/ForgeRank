@@ -35,9 +35,9 @@ from progression import (
 )
 
 SUB_TIERS = ["I", "II", "III"]
-TOTAL_SUB_TIERS = 12 * len(SUB_TIERS)  # 36 tiers (indices 0..35)
-CURVE_EXP = 1.38  # Steepness: higher = harder to climb into high ranks
-OLYMPIC_CEILING_MULT = 1.22  # Extends ceiling above Prismatic for Symetrical & Olympic
+TOTAL_SUB_TIERS = 14 * len(SUB_TIERS)  # 42 tiers (indices 0..41)
+CURVE_EXP = 0.78  # Smooth progressive curve: even rank steps, harder at the top
+UNIVERSAL_CEILING_MULT = 2.45  # Scales top Universal III ceiling (~1,000 lb bench)
 
 ORE_RANKS: list[dict[str, Any]] = [
     {
@@ -171,6 +171,28 @@ ORE_RANKS: list[dict[str, Any]] = [
         "highlight": "#3B82F6",
         "glow": "rgba(168, 85, 247, 0.95)",
         "effect": "olympic",
+    },
+    {
+        "id": "champion",
+        "order": 13,
+        "name": "Champion",
+        "tagline": "Solar Crown — undefeated world champion fire",
+        "primary": "#F97316",
+        "secondary": "#451A03",
+        "highlight": "#FEF08A",
+        "glow": "rgba(251, 146, 60, 0.95)",
+        "effect": "champion",
+    },
+    {
+        "id": "universal",
+        "order": 14,
+        "name": "Universal",
+        "tagline": "Cosmic Supernova — MR UNIVERSE transcendence",
+        "primary": "#D946EF",
+        "secondary": "#090024",
+        "highlight": "#00F5FF",
+        "glow": "rgba(0, 245, 255, 0.98)",
+        "effect": "universal",
     },
 ]
 
@@ -321,7 +343,7 @@ def metric_to_score(
     bw_s = 1.0 if is_natural_rep_mode(exercise) else bw_scale_factor(bodyweight_lbs)
     scale = bw_s * age_scale_factor(age)
     lo = float(exercise["min_e1rm"]) * scale
-    hi = float(exercise["max_e1rm"]) * OLYMPIC_CEILING_MULT * scale
+    hi = float(exercise["max_e1rm"]) * UNIVERSAL_CEILING_MULT * scale
     if metric <= lo:
         frac = max(0.05, (metric / lo) * 0.95)
         return round(frac, 3)
@@ -341,7 +363,7 @@ def score_to_required_metric(
     bw_s = 1.0 if is_natural_rep_mode(exercise) else bw_scale_factor(bodyweight_lbs)
     scale = bw_s * age_scale_factor(age)
     lo = float(exercise["min_e1rm"]) * scale
-    hi = float(exercise["max_e1rm"]) * OLYMPIC_CEILING_MULT * scale
+    hi = float(exercise["max_e1rm"]) * UNIVERSAL_CEILING_MULT * scale
     if target_score <= 1.0:
         return lo * max(0.05, target_score)
     curved = max(0.0, min(1.0, (target_score - 1.0) / (TOTAL_SUB_TIERS - 1.0)))
@@ -376,19 +398,19 @@ def score_to_rank(score: float | None) -> dict[str, Any]:
 
     if is_max:
         next_label = "MAX RANK"
-        next_ore_name = "Olympic"
+        next_ore_name = "Universal"
     else:
         next_tier = tier_index + 1
         if next_tier >= TOTAL_SUB_TIERS:
-            next_label = "Olympic III (MAX)"
-            next_ore_name = "Olympic"
+            next_label = "Universal III (MAX)"
+            next_ore_name = "Universal"
         else:
             next_ore = ORE_RANKS[next_tier // 3]
             next_label = f"{next_ore['name']} {SUB_TIERS[next_tier % 3]}"
             next_ore_name = (
                 ORE_RANKS[min(len(ORE_RANKS) - 1, ore_index + 1)]["name"]
                 if ore_index < len(ORE_RANKS) - 1
-                else "Olympic"
+                else "Universal"
             )
 
     return {
@@ -461,8 +483,8 @@ def evaluate_set(
 
     if rank["is_max"]:
         next_tip = (
-            "OLYMPIC III ACHIEVED! Limitless Hollow Purple power—you have conquered "
-            "the absolute peak of the entire strength ladder!"
+            "UNIVERSAL III ACHIEVED! Cosmic supernova power—you have shattered the laws "
+            "of gravity and reached MR UNIVERSE!"
         )
     else:
         target_score = float(rank["tier_index"] + 1)
@@ -538,6 +560,8 @@ def evaluate_set(
         "prismatic": "PRISMATIC! Radiant mythic power across the entire spectrum!",
         "symetrical": "SYMETRICAL! Deep abyssal dark-blue balance—beyond mortal limits!",
         "olympic": "OLYMPIC! Red + Blue colliding into Hollow Purple—pure Mr. Olympia godhood!",
+        "champion": "CHAMPION! Solar crown blazing—undefeated, unmatched world-champion power!",
+        "universal": "UNIVERSAL! Cosmic supernova energy—you have transcended into MR UNIVERSE!",
     }
 
     return {

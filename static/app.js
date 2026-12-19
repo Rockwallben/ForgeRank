@@ -7,14 +7,14 @@
 
 (() => {
   const DEMO_ORE_MAP = {
-    chest: "olympic",
-    back: "symetrical",
+    chest: "universal",
+    back: "universal",
     abs: "prismatic",
-    shoulders: "diamond",
-    biceps: "ruby",
-    triceps: "emerald",
-    forearms: "gold",
-    legs: "olympic",
+    shoulders: "champion",
+    biceps: "olympic",
+    triceps: "symetrical",
+    forearms: "diamond",
+    legs: "champion",
   };
 
   let gameState = null;
@@ -136,7 +136,7 @@
 
   function barGradientStyle(rank) {
     if (!rank || !rank.ranked) return "background: rgba(255,255,255,0.18);";
-    if (rank.ore_id === "prismatic" || rank.ore_id === "olympic") return "";
+    if (["prismatic", "olympic", "champion", "universal"].includes(rank.ore_id)) return "";
     return `background: linear-gradient(90deg, ${rank.secondary}, ${rank.primary}, ${rank.highlight}); box-shadow: 0 0 10px ${rank.glow};`;
   }
 
@@ -217,6 +217,10 @@
             ? "background: conic-gradient(#ff3b6b, #ffbe0b, #06d6a0, #38bdf8, #a855f7, #ff3b6b);"
             : ore.id === "olympic"
             ? "background: linear-gradient(135deg, #ef4444 0%, #9333ea 50%, #2563eb 100%);"
+            : ore.id === "champion"
+            ? "background: linear-gradient(135deg, #fffbeb 0%, #f97316 55%, #451a03 100%);"
+            : ore.id === "universal"
+            ? "background: conic-gradient(#00f5ff, #090024, #d946ef, #fde047, #00f5ff);"
             : `background: linear-gradient(135deg, ${ore.highlight}, ${ore.primary}, ${ore.secondary});`;
         return `<span class="ore-dot-chip"><span class="ore-dot" style="${dotStyle}"></span>${escHtml(ore.name)}</span>`;
       })
@@ -268,12 +272,9 @@
         const rank = m.rank;
         const pct = rank.ranked ? rank.progress_pct : 0;
         const isOpen = openIds.has(m.id) ? " open" : "";
-        const fillClass =
-          rank.ore_id === "prismatic"
-            ? "progress-fill ore-bar-prismatic"
-            : rank.ore_id === "olympic"
-            ? "progress-fill ore-bar-olympic"
-            : "progress-fill";
+        const fillClass = ["prismatic", "olympic", "champion", "universal"].includes(rank.ore_id)
+          ? `progress-fill ore-bar-${rank.ore_id}`
+          : "progress-fill";
         const subText = rank.ranked
           ? `${rank.label} • ${m.logged_count}/${m.total_count} exercises logged`
           : `Unranked • 0/${m.total_count} exercises logged`;
@@ -625,7 +626,7 @@
           : "Not yet unlocked";
 
         return `
-          <div class="ore-showcase-card${ore.id === "prismatic" ? " is-prismatic-card" : ""}${ore.id === "olympic" ? " is-olympic-card" : ""}${ore.id === "symetrical" ? " is-symetrical-card" : ""}">
+          <div class="ore-showcase-card${["prismatic", "symetrical", "olympic", "champion", "universal"].includes(ore.id) ? ` is-${ore.id}-card` : ""}">
             <div class="ore-showcase-top">
               <span class="ore-tier-num">Rank ${ore.order}</span>
               ${renderOreBadge(sampleRank, true)}
@@ -1229,12 +1230,9 @@
       $("#analyzer-rank-badge").innerHTML = renderOreBadge(rank);
       const fill = $("#analyzer-progress-fill");
       const pct = rank.ranked ? rank.progress_pct : 0;
-      fill.className =
-        rank.ore_id === "prismatic"
-          ? "progress-fill ore-bar-prismatic"
-          : rank.ore_id === "olympic"
-          ? "progress-fill ore-bar-olympic"
-          : "progress-fill";
+      fill.className = ["prismatic", "olympic", "champion", "universal"].includes(rank.ore_id)
+        ? `progress-fill ore-bar-${rank.ore_id}`
+        : "progress-fill";
       fill.style.cssText = `width: ${pct}%; ${barGradientStyle(rank)}`;
       $("#analyzer-progress-pct").textContent = `${pct}%`;
       $("#analyzer-coach").textContent = res.coach_note;
