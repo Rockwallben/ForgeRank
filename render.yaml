@@ -2,6 +2,7 @@ services:
   - type: web
     name: forgerank-workout-game
     runtime: python
+    plan: free
     buildCommand: ""
     startCommand: python app.py --no-browser
     envVars:
