@@ -38,6 +38,7 @@
   let currentExercise = null;
   let currentVariant = null;
   let currentPlMode = "normal";
+  let giftingBundleId = null;
   let previewTimer = null;
   let resetArmed = false;
   let addingAccountMode = false;
@@ -1055,19 +1056,16 @@
           )
           .join("");
 
-        const actionHtml = b.owned
-          ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-               <span class="claimed-tag" style="font-size:0.86rem;padding:8px 14px;">Owned ✓ (Equip in Pass &amp; Gear → Inventory)</span>
-               ${b.preview_audio ? `<button type="button" class="btn-small" data-preview-sound="${escHtml(b.preview_audio)}">▶ Play Sound</button>` : ""}
-             </div>`
-          : `<div class="bundle-buy-row">
-               <button type="button" class="bundle-buy-streak" data-buy-bundle="${escHtml(b.id)}" data-buy-method="streak" ${b.can_buy_streak ? "" : "disabled"}>
-                 🔥 Pay ${b.streak_cost} Streak Days (${shop.available_streak}/${b.streak_cost})
-               </button>
-               <button type="button" class="bundle-buy-usd" data-buy-bundle="${escHtml(b.id)}" data-buy-method="supporter_usd">
-                 💳 Support ForgeRank ($${escHtml(b.price_usd)})
-               </button>
-             </div>`;
+        const canAfford = (shop.available_streak || 0) >= b.streak_cost;
+        const buyBtnHtml = b.owned
+          ? `<span class="claimed-tag" style="font-size:0.86rem;padding:10px 14px;">Owned ✓ (Equip in Inventory)</span>`
+          : `<button type="button" class="bundle-buy-streak" data-buy-bundle="${escHtml(b.id)}" ${canAfford ? "" : "disabled"}>
+               🔥 Buy with ${b.streak_cost} Streak Days (${shop.available_streak}/${b.streak_cost})
+             </button>`;
+        const giftBtnHtml = `<button type="button" class="bundle-buy-usd" data-open-gift="${escHtml(b.id)}" ${canAfford ? "" : "disabled"}>
+               🎁 Gift to Friend (${b.streak_cost} Streak Days)
+             </button>`;
+        const actionHtml = `<div class="bundle-buy-row">${buyBtnHtml}${giftBtnHtml}</div>`;
 
         return `
           <div class="bundle-card">
@@ -1914,16 +1912,10 @@
       const buyBundleBtn = e.target.closest("[data-buy-bundle]");
       if (buyBundleBtn) {
         const bundleId = buyBundleBtn.dataset.buyBundle;
-        const method = buyBundleBtn.dataset.buyMethod;
-        const stripeLink = gameState?.shop?.stripe_goggins_link;
-        if (method === "supporter_usd" && stripeLink) {
-          window.location.href = stripeLink;
-          return;
-        }
         try {
           const res = await api("/api/shop/buy", {
             method: "POST",
-            body: JSON.stringify({ bundle_id: bundleId, method }),
+            body: JSON.stringify({ bundle_id: bundleId }),
           });
           gameState = res.state;
           renderAll();
@@ -1944,6 +1936,30 @@
         return;
       }
 
+      const openGiftBtn = e.target.closest("[data-open-gift]");
+      if (openGiftBtn) {
+        giftingBundleId = openGiftBtn.dataset.openGift;
+        const b = (gameState?.shop?.bundles || []).find((x) => x.id === giftingBundleId);
+        $("#gift-dialog-title").textContent = `🎁 Gift ${b ? b.name : "Bundle"}`;
+        $("#gift-dialog-sub").textContent = `Spend ${b ? b.streak_cost : 14} Streak Days to gift this Exclusive bundle to a friend!`;
+        $("#confirm-gift-btn").textContent = `🎁 Send Gift (${b ? b.streak_cost : 14} Streak Days)`;
+
+        const friends = socialState?.friends || [];
+        const sel = $("#gift-friend-select");
+        if (friends.length) {
+          $("#gift-friend-select-wrap").hidden = false;
+          sel.innerHTML =
+            `<option value="">— Select a friend —</option>` +
+            friends.map((f) => `<option value="${escHtml(f.username)}">${escHtml(f.display_name)} (@${escHtml(f.username)})</option>`).join("");
+        } else {
+          $("#gift-friend-select-wrap").hidden = true;
+          sel.innerHTML = "";
+        }
+        $("#gift-username-input").value = "";
+        $("#gift-bundle-dialog").showModal();
+        return;
+      }
+
       const delBtn = e.target.closest("[data-delete-log]");
       if (delBtn) {
         try {
@@ -1953,6 +1969,37 @@
         } catch (err) {
           showToast("Delete failed", err.message);
         }
+      }
+    });
+
+    // Gift Bundle dialog controls
+    const giftDialog = $("#gift-bundle-dialog");
+    $("#close-gift-dialog-btn").addEventListener("click", () => giftDialog.close());
+    $("#confirm-gift-btn").addEventListener("click", async () => {
+      if (!giftingBundleId) return;
+      const recipient = ($("#gift-username-input").value.trim() || $("#gift-friend-select").value || "").replace(/^@/, "");
+      if (!recipient) {
+        showToast("Pick a friend", "Select a friend or type their @username first.");
+        return;
+      }
+      try {
+        const res = await api("/api/shop/gift", {
+          method: "POST",
+          body: JSON.stringify({ bundle_id: giftingBundleId, recipient }),
+        });
+        gameState = res.state;
+        socialState = res.social;
+        giftDialog.close();
+        renderAll();
+        window.ForgeSFX.playClaim();
+        window.ForgeCelebration.show({
+          kicker: "GIFT SENT!",
+          title: `Gifted to @${res.recipient}`,
+          subtitle: `${res.bundle.name} was delivered straight to @${res.recipient}'s Inventory!`,
+          oreId: "exclusive",
+        });
+      } catch (err) {
+        showToast("Gift failed", err.message);
       }
     });
 
@@ -2196,29 +2243,6 @@
       socialState = me.social;
       renderAll();
       startSocialPolling();
-
-      // Auto-claim bundle when returning from Stripe Payment Link redirect (?claim_bundle=david_goggins_bundle&key=...)
-      const urlParams = new URLSearchParams(window.location.search);
-      const claimBundle = urlParams.get("claim_bundle");
-      const stripeKey = urlParams.get("key") || "";
-      if (claimBundle) {
-        try {
-          const res = await api("/api/shop/buy", {
-            method: "POST",
-            body: JSON.stringify({ bundle_id: claimBundle, method: "supporter_usd", stripe_token: stripeKey }),
-          });
-          gameState = res.state;
-          renderAll();
-          if (res.bundle?.preview_audio) window.ForgeSFX.playAudioFile(res.bundle.preview_audio);
-          window.ForgeCelebration.show({
-            kicker: "THANK YOU FOR SUPPORTING!",
-            title: res.bundle.name,
-            subtitle: "Exclusive David Goggins Bundle unlocked!",
-            oreId: "exclusive",
-          });
-          window.history.replaceState({}, "", window.location.pathname);
-        } catch {}
-      }
     } catch (err) {
       console.error("Failed to load ForgeRank state:", err);
       showToast("Connection error", "Make sure python app.py is running.");

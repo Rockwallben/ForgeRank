@@ -125,10 +125,9 @@ SHOP_BUNDLES: list[dict[str, Any]] = [
         "tagline": "Stay hard. Carry the boats every single set.",
         "rarity": "exclusive",
         "streak_cost": 14,
-        "price_usd": "1.99",
         "preview_audio": "/audio/goggins_son.mp3",
         "items": [
-            {"type": "Title", "name": "David Goggins", "desc": "For buying the David Goggins Bundle"},
+            {"type": "Title", "name": "David Goggins", "desc": "For owning the David Goggins Bundle"},
             {"type": "Title", "name": "Supporter", "desc": "For supporting the ForgeRank Experience!"},
             {"type": "Quote", "name": "Stay Hard — David Goggins", "desc": "WHO'S GONNA CARRY THE BOATS?! THEY DON'T KNOW ME SON!"},
             {"type": "Set Complete Sound", "name": "They Don't Know Me Son!", "desc": "Equippable in Inventory — plays every time you log a set!"},

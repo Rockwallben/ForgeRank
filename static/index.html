@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ForgeRank — Ore-Ranked Workout Game</title>
-  <link rel="stylesheet" href="/styles.css?v=16" />
+  <link rel="stylesheet" href="/styles.css?v=17" />
 </head>
 <body>
   <div class="app-shell">
@@ -207,7 +207,7 @@
           <div class="card-header-row">
             <div>
               <h2 class="card-title">ForgeRank Shop</h2>
-              <p class="card-subtitle">Spend your hard-earned Workout Streak days or support ForgeRank to unlock exclusive bundles, titles, quotes, and set-complete sounds.</p>
+              <p class="card-subtitle">Spend your hard-earned Workout Streak days to unlock exclusive bundles for yourself or gift them to your friends!</p>
             </div>
             <span class="streak-badge" title="Spendable streak days">🔥 <span id="shop-streak-balance">0</span> Streak Days</span>
           </div>
@@ -648,6 +648,33 @@
     </div>
   </dialog>
 
+  <!-- ==================== GIFT BUNDLE TO FRIEND MODAL ==================== -->
+  <dialog id="gift-bundle-dialog" class="app-dialog" closedby="any" aria-labelledby="gift-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <h1 class="dialog-title" id="gift-dialog-title">🎁 Gift Bundle to a Friend</h1>
+        <p class="card-subtitle" id="gift-dialog-sub">Spend 14 Streak Days to gift this Exclusive bundle to a friend.</p>
+      </div>
+      <button type="button" class="icon-btn" id="close-gift-dialog-btn" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="field-group" id="gift-friend-select-wrap">
+        <label class="field-label" for="gift-friend-select">Choose a Friend</label>
+        <select id="gift-friend-select" class="settings-input"></select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="gift-username-input">Or Enter Any Player's @username</label>
+        <input type="text" id="gift-username-input" class="settings-input" maxlength="20" placeholder="e.g. alex_lifts" />
+      </div>
+      <button type="button" class="primary-cta" id="confirm-gift-btn">🎁 Send Gift (14 Streak Days)</button>
+    </div>
+  </dialog>
+
   <!-- ==================== SETTINGS MODAL (<dialog>) ==================== -->
   <dialog id="settings-dialog" class="app-dialog" closedby="any" aria-labelledby="settings-title">
     <div class="dialog-header">
@@ -753,8 +780,8 @@
   <!-- Toast Layer -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script src="/bodygraph.js?v=16"></script>
-  <script src="/features.js?v=16"></script>
-  <script src="/app.js?v=16"></script>
+  <script src="/bodygraph.js?v=17"></script>
+  <script src="/features.js?v=17"></script>
+  <script src="/app.js?v=17"></script>
 </body>
 </html>

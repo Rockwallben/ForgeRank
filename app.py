@@ -32,6 +32,7 @@ from social import (
     build_social_payload,
     get_session_username,
     get_user_store,
+    load_accounts,
     login_user,
     logout_session,
     make_default_user_store,
@@ -49,8 +50,6 @@ ACCOUNTS_FILE = BASE_DIR / "accounts_data.json"
 SOCIAL_FILE = BASE_DIR / "social_data.json"
 
 SESSION_COOKIE = "forgerank_session"
-STRIPE_GOGGINS_LINK = os.environ.get("STRIPE_GOGGINS_LINK", "").strip()
-STRIPE_SUCCESS_TOKEN = os.environ.get("STRIPE_SUCCESS_TOKEN", "").strip()
 
 ALLOWED_SHOWCASE_STATS = {
     "overall_rank",
@@ -215,14 +214,12 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
                 self._send_json({"authenticated": False, "lan_url": self._lan_share_url()})
                 return
             store = get_user_store(ACCOUNTS_FILE, u)
-            state_out = build_game_state(store)
-            state_out["shop"]["stripe_goggins_link"] = STRIPE_GOGGINS_LINK
             self._send_json(
                 {
                     "authenticated": True,
                     "username": u,
                     "lan_url": self._lan_share_url(),
-                    "state": state_out,
+                    "state": build_game_state(store),
                     "social": build_social_payload(ACCOUNTS_FILE, SOCIAL_FILE, u),
                 }
             )
@@ -523,7 +520,6 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
 
         if path == "/api/shop/buy":
             bundle_id = str(body.get("bundle_id", "")).strip()
-            method = str(body.get("method", "streak")).strip()
             bundle = next((b for b in SHOP_BUNDLES if b["id"] == bundle_id), None)
             if not bundle:
                 self._send_json({"error": "Unknown bundle."}, HTTPStatus.BAD_REQUEST)
@@ -536,40 +532,79 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
                 return
 
             cur_state = build_game_state(store)
-            if method == "streak":
-                avail = int(cur_state["player"]["streak"])
-                cost = int(bundle["streak_cost"])
-                if avail < cost:
-                    self._send_json(
-                        {"error": f"You need {cost} streak days (you currently have {avail})."},
-                        HTTPStatus.BAD_REQUEST,
-                    )
-                    return
-                store["streak_spent"] = int(store.get("streak_spent", 0)) + cost
-            elif method == "supporter_usd":
-                # If a live Stripe Payment Link + secret return token are configured, verify token!
-                if STRIPE_GOGGINS_LINK and STRIPE_SUCCESS_TOKEN:
-                    provided = str(body.get("stripe_token", "")).strip()
-                    if provided != STRIPE_SUCCESS_TOKEN:
-                        self._send_json(
-                            {
-                                "redirect_url": STRIPE_GOGGINS_LINK,
-                                "error": "Complete Stripe checkout to unlock this bundle.",
-                            },
-                            HTTPStatus.PAYMENT_REQUIRED,
-                        )
-                        return
-            else:
-                self._send_json({"error": "Invalid purchase method."}, HTTPStatus.BAD_REQUEST)
+            avail = int(cur_state["player"]["streak"])
+            cost = int(bundle["streak_cost"])
+            if avail < cost:
+                self._send_json(
+                    {"error": f"You need {cost} streak days (you currently have {avail})."},
+                    HTTPStatus.BAD_REQUEST,
+                )
                 return
 
+            store["streak_spent"] = int(store.get("streak_spent", 0)) + cost
             owned.append(bundle_id)
             store["owned_bundles"] = owned
             if bundle_id == "david_goggins_bundle":
                 store["settings"]["equipped_sound"] = "goggins_son"
             save_user_store(ACCOUNTS_FILE, u, store)
             new_state = build_game_state(store)
-            self._send_json({"bundle": bundle, "method": method, "state": new_state})
+            self._send_json({"bundle": bundle, "state": new_state})
+            return
+
+        if path == "/api/shop/gift":
+            bundle_id = str(body.get("bundle_id", "")).strip()
+            recipient = str(body.get("recipient", "")).strip().lstrip("@").lower()
+            bundle = next((b for b in SHOP_BUNDLES if b["id"] == bundle_id), None)
+            if not bundle:
+                self._send_json({"error": "Unknown bundle."}, HTTPStatus.BAD_REQUEST)
+                return
+            if not recipient or recipient == u:
+                self._send_json({"error": "Pick a friend's @username to gift this bundle to."}, HTTPStatus.BAD_REQUEST)
+                return
+
+            accounts_db = load_accounts(ACCOUNTS_FILE)
+            if recipient not in accounts_db["users"]:
+                self._send_json({"error": f"Player @{recipient} was not found."}, HTTPStatus.NOT_FOUND)
+                return
+
+            sender_store = get_user_store(ACCOUNTS_FILE, u)
+            sender_state = build_game_state(sender_store)
+            avail = int(sender_state["player"]["streak"])
+            cost = int(bundle["streak_cost"])
+            if avail < cost:
+                self._send_json(
+                    {"error": f"You need {cost} streak days to gift this bundle (you have {avail})."},
+                    HTTPStatus.BAD_REQUEST,
+                )
+                return
+
+            recip_store = get_user_store(ACCOUNTS_FILE, recipient)
+            recip_owned = list(recip_store.get("owned_bundles", []))
+            if bundle_id in recip_owned:
+                self._send_json({"error": f"@{recipient} already owns {bundle['name']}!"}, HTTPStatus.BAD_REQUEST)
+                return
+
+            # Deduct 14 streak days from sender & deliver bundle to recipient
+            sender_store["streak_spent"] = int(sender_store.get("streak_spent", 0)) + cost
+            save_user_store(ACCOUNTS_FILE, u, sender_store)
+
+            recip_owned.append(bundle_id)
+            recip_store["owned_bundles"] = recip_owned
+            save_user_store(ACCOUNTS_FILE, recipient, recip_store)
+
+            # Send automatic DM gift notification
+            send_direct_message(
+                ACCOUNTS_FILE,
+                SOCIAL_FILE,
+                u,
+                recipient,
+                f"🎁 Gifted you the Exclusive {bundle['name']}! Equip your new Titles, Quote & 'They Don't Know Me Son!' sound in Pass & Gear → Inventory!",
+            )
+
+            new_state = build_game_state(sender_store)
+            social_out = build_social_payload(ACCOUNTS_FILE, SOCIAL_FILE, u)
+            social_out["lan_url"] = self._lan_share_url()
+            self._send_json({"bundle": bundle, "recipient": recipient, "state": new_state, "social": social_out})
             return
 
         if path == "/api/exercises/custom":
