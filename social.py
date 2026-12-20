@@ -36,6 +36,7 @@ def make_default_user_store(username: str, display_name: str) -> dict[str, Any]:
             "unit": "lbs",
             "equipped_title": "rookie",
             "equipped_frame": "cyan_core",
+            "equipped_sound": "default_synth",
             "sound_enabled": True,
             "avatar_mode": "rank",
             "avatar_data": "",
@@ -55,6 +56,8 @@ def make_default_user_store(username: str, display_name: str) -> dict[str, Any]:
         "custom_exercises": [],
         "claimed_daily": {},
         "claimed_pass_tiers": [],
+        "owned_bundles": [],
+        "streak_spent": 0,
         "bonus_xp": 0,
     }
 

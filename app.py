@@ -26,7 +26,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from exercises_data import CATEGORIES_BY_ID, MUSCLES_BY_ID
-from progression import BATTLE_PASS_TIERS
+from progression import BATTLE_PASS_TIERS, SHOP_BUNDLES
 from ranking import build_game_state, evaluate_set, get_all_exercises
 from social import (
     build_social_payload,
@@ -172,6 +172,10 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
             mime = "text/html; charset=utf-8"
         elif target.suffix == ".svg":
             mime = "image/svg+xml"
+        elif target.suffix == ".mp3":
+            mime = "audio/mpeg"
+        elif target.suffix == ".mp4":
+            mime = "audio/mp4"
         else:
             mime = mime or "application/octet-stream"
 
@@ -505,8 +509,52 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
                 fid = str(body["frame_id"])
                 if any(f["id"] == fid and f["unlocked"] for f in inv["frames"]):
                     store["settings"]["equipped_frame"] = fid
+            if "sound_id" in body:
+                sid = str(body["sound_id"])
+                if any(s["id"] == sid and s["unlocked"] for s in inv["sounds"]):
+                    store["settings"]["equipped_sound"] = sid
             save_user_store(ACCOUNTS_FILE, u, store)
             self._send_json(build_game_state(store))
+            return
+
+        if path == "/api/shop/buy":
+            bundle_id = str(body.get("bundle_id", "")).strip()
+            method = str(body.get("method", "streak")).strip()
+            bundle = next((b for b in SHOP_BUNDLES if b["id"] == bundle_id), None)
+            if not bundle:
+                self._send_json({"error": "Unknown bundle."}, HTTPStatus.BAD_REQUEST)
+                return
+
+            store = get_user_store(ACCOUNTS_FILE, u)
+            owned = list(store.get("owned_bundles", []))
+            if bundle_id in owned:
+                self._send_json({"error": "You already own this bundle!"}, HTTPStatus.BAD_REQUEST)
+                return
+
+            cur_state = build_game_state(store)
+            if method == "streak":
+                avail = int(cur_state["player"]["streak"])
+                cost = int(bundle["streak_cost"])
+                if avail < cost:
+                    self._send_json(
+                        {"error": f"You need {cost} streak days (you currently have {avail})."},
+                        HTTPStatus.BAD_REQUEST,
+                    )
+                    return
+                store["streak_spent"] = int(store.get("streak_spent", 0)) + cost
+            elif method == "supporter_usd":
+                pass
+            else:
+                self._send_json({"error": "Invalid purchase method."}, HTTPStatus.BAD_REQUEST)
+                return
+
+            owned.append(bundle_id)
+            store["owned_bundles"] = owned
+            if bundle_id == "david_goggins_bundle":
+                store["settings"]["equipped_sound"] = "goggins_son"
+            save_user_store(ACCOUNTS_FILE, u, store)
+            new_state = build_game_state(store)
+            self._send_json({"bundle": bundle, "method": method, "state": new_state})
             return
 
         if path == "/api/exercises/custom":

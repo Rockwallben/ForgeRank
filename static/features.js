@@ -75,6 +75,14 @@ window.ForgeSFX = (() => {
         : [349.23, 440, 523.25, 698.46, 880];
       base.forEach((f, i) => tone(f, i * 0.065, 0.48, i % 2 === 0 ? "triangle" : "sine", 0.13));
     },
+    playAudioFile(url) {
+      if (!enabled || !url) return;
+      try {
+        const audio = new Audio(url);
+        audio.volume = 0.9;
+        audio.play().catch(() => {});
+      } catch {}
+    },
   };
 })();
 

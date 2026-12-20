@@ -782,7 +782,7 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
             muscle_rank = score_to_rank(muscle_score)
             ranked_muscle_scores.append(muscle_score)
 
-        total_rank_xp += int(round(muscle_score * 45))
+        total_rank_xp += int(round(muscle_score * 20))
 
         muscles_out.append(
             {
@@ -812,28 +812,39 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
         overall_score = 0.0
         overall_rank = dict(UNRANKED_INFO)
 
-    streak = compute_streak(enriched_history)
+    raw_streak = compute_streak(enriched_history)
+    streak_spent = max(0, int(store.get("streak_spent", 0)))
+    streak = max(0, raw_streak - streak_spent)
 
-    # Progression systems: Recovery, Daily Quests, Achievements, Battle Pass & Inventory
+    # Progression systems: Recovery, Daily Quests, Achievements, Battle Pass, Inventory & Shop
     recovery = compute_recovery(muscles_out, enriched_history)
     for m in muscles_out:
         m["recovery"] = recovery["by_muscle"][m["id"]]
 
     daily_quests = compute_daily_quests(enriched_history, store.get("claimed_daily", {}))
     achievements = compute_achievements(
-        muscles_out, best_by_exercise, enriched_history, streak, total_volume
+        muscles_out, best_by_exercise, enriched_history, raw_streak, total_volume
     )
     achievement_xp = sum(a["xp"] for a in achievements if a["unlocked"])
     bonus_xp = int(store.get("bonus_xp", 0))
 
-    workout_xp = len(enriched_history) * 35
+    # Harder progressive Battle Pass leveling curve:
+    # Lv 1->2 = 300 XP, Lv 2->3 = 375 XP, Lv 3->4 = 450 XP, etc. (+75 XP per level!)
+    workout_xp = len(enriched_history) * 25
     total_xp = total_rank_xp + workout_xp + achievement_xp + bonus_xp
-    xp_per_level = 150
-    level = 1 + (total_xp // xp_per_level)
-    xp_into_level = total_xp % xp_per_level
-    level_progress_pct = int(round((xp_into_level / xp_per_level) * 100))
+    level = 1
+    rem_xp = total_xp
+    xp_for_next = 300
+    while rem_xp >= xp_for_next:
+        rem_xp -= xp_for_next
+        level += 1
+        xp_for_next = 300 + (level - 1) * 75
+    xp_into_level = rem_xp
+    level_progress_pct = int(round((xp_into_level / max(1, xp_for_next)) * 100))
 
-    battle_pass, inventory = compute_battle_pass_and_inventory(level, achievements, store)
+    battle_pass, inventory, shop = compute_battle_pass_and_inventory(
+        level, achievements, muscles_out, store, streak
+    )
 
     # Weekly 7-day volume chart data
     today_d = date.today()
@@ -964,9 +975,10 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
             "level": level,
             "total_xp": total_xp,
             "xp_into_level": xp_into_level,
-            "xp_for_next": xp_per_level,
+            "xp_for_next": xp_for_next,
             "level_progress_pct": level_progress_pct,
             "streak": streak,
+            "raw_streak": raw_streak,
             "overall_rank": overall_rank,
             "overall_score": round(overall_score, 2),
             "total_logs": len(enriched_history),
@@ -978,6 +990,7 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
             "exercises_total": len(all_exercises),
             "equipped_title": inventory["equipped_title"],
             "equipped_frame": inventory["equipped_frame"],
+            "equipped_sound": inventory["equipped_sound"],
             "sound_enabled": sound_enabled,
         },
         "profile": profile_out,
@@ -998,6 +1011,7 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
         "achievements": achievements,
         "battle_pass": battle_pass,
         "inventory": inventory,
+        "shop": shop,
         "recovery": recovery,
         "weekly_chart": weekly_chart,
     }

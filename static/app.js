@@ -558,22 +558,49 @@
       })
       .join("");
 
-    $("#inv-titles-count").textContent = `${inv.unlocked_titles_count} / ${inv.titles.length}`;
-    $("#inv-titles-grid").innerHTML = inv.titles
+    // Only display UNLOCKED titles in Inventory so your arsenal grows as you earn them!
+    const unlockedTitles = inv.titles.filter((t) => t.unlocked);
+    $("#inv-titles-count").textContent = `${unlockedTitles.length} Unlocked`;
+    $("#inv-titles-grid").innerHTML = unlockedTitles
       .map((t) => {
         const actionBtn = t.equipped
           ? `<span class="claimed-tag">Equipped ✓</span>`
-          : t.unlocked
-          ? `<button type="button" class="equip-btn" data-equip-title="${escHtml(t.id)}">Equip Title</button>`
-          : `<span style="font-size:0.74rem;color:var(--text-muted);">🔒 ${escHtml(t.source)}</span>`;
+          : `<button type="button" class="equip-btn" data-equip-title="${escHtml(t.id)}">Equip Title</button>`;
         return `
-          <div class="inv-item${t.equipped ? " is-equipped" : ""}${!t.unlocked ? " is-locked" : ""}">
+          <div class="inv-item${t.equipped ? " is-equipped" : ""}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <strong style="font-size:0.9rem;">${escHtml(t.name)}</strong>
               ${renderOreBadge({ ore_id: t.rarity, label: t.rarity }, true)}
             </div>
             <div style="font-size:0.75rem;color:var(--text-secondary);">${escHtml(t.source)}</div>
             ${actionBtn}
+          </div>
+        `;
+      })
+      .join("");
+
+    // Set Complete Sounds in Inventory (only unlocked sounds shown!)
+    const unlockedSounds = (inv.sounds || []).filter((s) => s.unlocked);
+    $("#inv-sounds-count").textContent = `${unlockedSounds.length} Unlocked`;
+    $("#inv-sounds-grid").innerHTML = unlockedSounds
+      .map((s) => {
+        const actionBtn = s.equipped
+          ? `<span class="claimed-tag">Equipped ✓</span>`
+          : `<button type="button" class="equip-btn" data-equip-sound="${escHtml(s.id)}">Equip Sound</button>`;
+        const previewBtn = s.audio_url
+          ? `<button type="button" class="btn-small" data-preview-sound="${escHtml(s.audio_url)}">▶ Preview</button>`
+          : "";
+        return `
+          <div class="inv-item${s.equipped ? " is-equipped" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:0.9rem;">🔊 ${escHtml(s.name)}</strong>
+              ${renderOreBadge({ ore_id: s.rarity, label: s.rarity }, true)}
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-secondary);">${escHtml(s.desc)}</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              ${actionBtn}
+              ${previewBtn}
+            </div>
           </div>
         `;
       })
@@ -1020,12 +1047,66 @@
     $("#player-profile-dialog").showModal();
   }
 
+  function renderShopTab() {
+    const shop = gameState.shop;
+    if (!shop) return;
+    $("#shop-streak-balance").textContent = String(shop.available_streak || 0);
+
+    $("#shop-bundles-list").innerHTML = (shop.bundles || [])
+      .map((b) => {
+        const itemsHtml = b.items
+          .map(
+            (it) => `
+              <div class="bundle-item-row">
+                <div class="bundle-item-type">${escHtml(it.type)}</div>
+                <div class="bundle-item-name">${escHtml(it.name)}</div>
+                <div class="bundle-item-desc">${escHtml(it.desc)}</div>
+              </div>
+            `
+          )
+          .join("");
+
+        const actionHtml = b.owned
+          ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+               <span class="claimed-tag" style="font-size:0.86rem;padding:8px 14px;">Owned ✓ (Equip in Pass &amp; Gear → Inventory)</span>
+               ${b.preview_audio ? `<button type="button" class="btn-small" data-preview-sound="${escHtml(b.preview_audio)}">▶ Play Sound</button>` : ""}
+             </div>`
+          : `<div class="bundle-buy-row">
+               <button type="button" class="bundle-buy-streak" data-buy-bundle="${escHtml(b.id)}" data-buy-method="streak" ${b.can_buy_streak ? "" : "disabled"}>
+                 🔥 Pay ${b.streak_cost} Streak Days (${shop.available_streak}/${b.streak_cost})
+               </button>
+               <button type="button" class="bundle-buy-usd" data-buy-bundle="${escHtml(b.id)}" data-buy-method="supporter_usd">
+                 💳 Support ForgeRank ($${escHtml(b.price_usd)})
+               </button>
+             </div>`;
+
+        return `
+          <div class="bundle-card">
+            <div class="bundle-header">
+              <div>
+                <h3 class="bundle-title">${escHtml(b.name)}</h3>
+                <p class="bundle-tagline">${escHtml(b.tagline)}</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                ${b.preview_audio ? `<button type="button" class="btn-small" data-preview-sound="${escHtml(b.preview_audio)}">▶ Preview Audio</button>` : ""}
+                ${renderOreBadge({ ore_id: b.rarity, label: "BUNDLE" }, true)}
+              </div>
+            </div>
+            <div class="bundle-items-list">${itemsHtml}</div>
+            ${actionHtml}
+          </div>
+        `;
+      })
+      .join("");
+  }
+
   function renderAll() {
     renderHeader();
     renderBodygraphSection();
     renderExercisesTab();
     renderQuestsTab();
     renderPassAndInventoryTab();
+    renderShopTab();
     renderSocialTab();
     renderOreRanksTab();
     renderSummaryTab();
@@ -1274,8 +1355,14 @@
       const c = result.celebration;
       const evalRank = result.evaluation.rank;
 
+      // Play equipped custom Set Complete Sound (e.g., David Goggins "THEY DON'T KNOW ME SON!")
+      const eqSoundUrl = gameState.player?.equipped_sound?.audio_url;
+      if (eqSoundUrl) {
+        window.ForgeSFX.playAudioFile(eqSoundUrl);
+      }
+
       if (c.muscle_ore_up) {
-        window.ForgeSFX.playOreRankUp(c.muscle_ore_id);
+        if (!eqSoundUrl) window.ForgeSFX.playOreRankUp(c.muscle_ore_id);
         window.ForgeCelebration.show({
           kicker: "NEW ORE UNLOCKED!",
           title: `${c.muscle_name} → ${c.muscle_rank_label}`,
@@ -1284,7 +1371,7 @@
           badgeHtml: renderOreBadge(evalRank),
         });
       } else if (c.leveled_up) {
-        window.ForgeSFX.playLevelUp();
+        if (!eqSoundUrl) window.ForgeSFX.playLevelUp();
         window.ForgeCelebration.show({
           kicker: "LEVEL UP!",
           title: `Reached Level ${c.new_level}`,
@@ -1293,15 +1380,15 @@
           badgeHtml: renderOreBadge(evalRank),
         });
       } else if (c.exercise_ranked_up || c.muscle_ranked_up || c.is_pr) {
-        window.ForgeSFX.playPR();
+        if (!eqSoundUrl) window.ForgeSFX.playPR();
         showToast(
           `NEW RECORD! ${currentExercise.name} → ${evalRank.label}`,
-          `${c.muscle_name}: ${c.muscle_rank_label} • +35 XP earned!`,
+          `${c.muscle_name}: ${c.muscle_rank_label} • +25 XP earned!`,
           true
         );
       } else {
-        window.ForgeSFX.playLog();
-        showToast("Workout Logged (+35 XP)", `${currentExercise.name}: ${weight} lbs × ${reps} (${evalRank.label})`, false);
+        if (!eqSoundUrl) window.ForgeSFX.playLog();
+        showToast("Workout Logged (+25 XP)", `${currentExercise.name}: ${weight} lbs × ${reps} (${evalRank.label})`, false);
       }
     } catch (err) {
       showToast("Could not log set", err.message, false);
@@ -1817,6 +1904,58 @@
           showToast("Avatar Frame Equipped!", gameState.player.equipped_frame.name);
         } catch (err) {
           showToast("Equip failed", err.message);
+        }
+        return;
+      }
+
+      const equipSoundBtn = e.target.closest("[data-equip-sound]");
+      if (equipSoundBtn) {
+        try {
+          gameState = await api("/api/inventory/equip", {
+            method: "POST",
+            body: JSON.stringify({ sound_id: equipSoundBtn.dataset.equipSound }),
+          });
+          renderAll();
+          const eq = gameState.player.equipped_sound;
+          if (eq?.audio_url) window.ForgeSFX.playAudioFile(eq.audio_url);
+          else window.ForgeSFX.playClaim();
+          showToast("Set Complete Sound Equipped!", eq.name, true);
+        } catch (err) {
+          showToast("Equip failed", err.message);
+        }
+        return;
+      }
+
+      const previewSoundBtn = e.target.closest("[data-preview-sound]");
+      if (previewSoundBtn) {
+        window.ForgeSFX.playAudioFile(previewSoundBtn.dataset.previewSound);
+        return;
+      }
+
+      const buyBundleBtn = e.target.closest("[data-buy-bundle]");
+      if (buyBundleBtn) {
+        const bundleId = buyBundleBtn.dataset.buyBundle;
+        const method = buyBundleBtn.dataset.buyMethod;
+        try {
+          const res = await api("/api/shop/buy", {
+            method: "POST",
+            body: JSON.stringify({ bundle_id: bundleId, method }),
+          });
+          gameState = res.state;
+          renderAll();
+          if (res.bundle?.preview_audio) {
+            window.ForgeSFX.playAudioFile(res.bundle.preview_audio);
+          } else {
+            window.ForgeSFX.playOreRankUp("ruby");
+          }
+          window.ForgeCelebration.show({
+            kicker: "BUNDLE UNLOCKED!",
+            title: res.bundle.name,
+            subtitle: "Unlocked Titles (David Goggins & Supporter), Quote, and 'They Don't Know Me Son!' Set Sound!",
+            oreId: "ruby",
+          });
+        } catch (err) {
+          showToast("Purchase failed", err.message);
         }
         return;
       }

@@ -75,6 +75,45 @@ AVATAR_FRAMES: list[dict[str, Any]] = [
     },
 ]
 
+# ==================== SET COMPLETE SOUNDS ====================
+SET_SOUNDS_CATALOG: list[dict[str, Any]] = [
+    {
+        "id": "default_synth",
+        "name": "Forge Synth (Default)",
+        "desc": "Clean built-in ForgeRank chime when you log a set.",
+        "rarity": "wood",
+        "audio_url": "",
+        "source": "Default Sound",
+    },
+    {
+        "id": "goggins_son",
+        "name": "They Don't Know Me Son!",
+        "desc": "Blasts David Goggins' iconic 'THEY DON'T KNOW ME SON!' every time you log a set!",
+        "rarity": "ruby",
+        "audio_url": "/audio/goggins_son.mp3",
+        "source": "David Goggins Bundle (Shop)",
+    },
+]
+
+# ==================== SHOP BUNDLES ====================
+SHOP_BUNDLES: list[dict[str, Any]] = [
+    {
+        "id": "david_goggins_bundle",
+        "name": "David Goggins Bundle",
+        "tagline": "Stay hard. Carry the boats every single set.",
+        "rarity": "ruby",
+        "streak_cost": 14,
+        "price_usd": "1.99",
+        "preview_audio": "/audio/goggins_son.mp3",
+        "items": [
+            {"type": "Title", "name": "David Goggins", "desc": "For buying the David Goggins Bundle"},
+            {"type": "Title", "name": "Supporter", "desc": "For supporting the ForgeRank Experience!"},
+            {"type": "Quote", "name": "Stay Hard — David Goggins", "desc": "WHO'S GONNA CARRY THE BOATS?! THEY DON'T KNOW ME SON!"},
+            {"type": "Set Complete Sound", "name": "They Don't Know Me Son!", "desc": "Equippable in Inventory — plays every time you log a set!"},
+        ],
+    },
+]
+
 # ==================== TITLES CATALOG ====================
 TITLES_CATALOG: list[dict[str, Any]] = [
     # Starter & Battle Pass Titles
@@ -88,6 +127,26 @@ TITLES_CATALOG: list[dict[str, Any]] = [
     {"id": "iron_monarch", "name": "Iron Monarch", "rarity": "ruby", "source": "Battle Pass Lv. 20"},
     {"id": "living_legend", "name": "Living Legend", "rarity": "diamond", "source": "Battle Pass Lv. 24"},
     {"id": "mythic_overlord", "name": "Mythic Overlord", "rarity": "prismatic", "source": "Battle Pass Lv. 25"},
+    # Shop Bundle Titles
+    {"id": "david_goggins", "name": "David Goggins", "rarity": "ruby", "source": "David Goggins Bundle (Shop)"},
+    {"id": "supporter", "name": "Supporter", "rarity": "gold", "source": "For supporting the ForgeRank Experience!"},
+    # First-Muscle Rank Titles (unlock when ANY 1 muscle reaches that rank!)
+    {"id": "first_feather", "name": "First Feather", "rarity": "feather", "source": "First Muscle at Feather"},
+    {"id": "first_wood", "name": "Woodbreaker", "rarity": "wood", "source": "First Muscle at Wood"},
+    {"id": "first_stone", "name": "Stone Crusher", "rarity": "stone", "source": "First Muscle at Stone"},
+    {"id": "first_copper", "name": "Copper Spark", "rarity": "copper", "source": "First Muscle at Copper"},
+    {"id": "first_bronze", "name": "Bronze Challenger", "rarity": "bronze", "source": "First Muscle at Bronze"},
+    {"id": "first_silver", "name": "Silver Striker", "rarity": "silver", "source": "First Muscle at Silver"},
+    {"id": "first_iron", "name": "Ironblooded", "rarity": "iron", "source": "First Muscle at Iron"},
+    {"id": "first_gold", "name": "Golden Aura", "rarity": "gold", "source": "First Muscle at Gold"},
+    {"id": "first_emerald", "name": "Emerald Fang", "rarity": "emerald", "source": "First Muscle at Emerald"},
+    {"id": "first_ruby", "name": "Ruby Fury", "rarity": "ruby", "source": "First Muscle at Ruby"},
+    {"id": "first_diamond", "name": "Diamond Edge", "rarity": "diamond", "source": "First Muscle at Diamond"},
+    {"id": "first_prismatic", "name": "Prism Touched", "rarity": "prismatic", "source": "First Muscle at Prismatic"},
+    {"id": "first_symetrical", "name": "Symetrical Force", "rarity": "symetrical", "source": "First Muscle at Symetrical"},
+    {"id": "first_olympic", "name": "Olympian", "rarity": "olympic", "source": "First Muscle at Olympic"},
+    {"id": "first_champion", "name": "Contender Crown", "rarity": "champion", "source": "First Muscle at Champion"},
+    {"id": "first_universal", "name": "Starborn", "rarity": "universal", "source": "First Muscle at Universal"},
     # All-8-Muscle Ore Mastery Titles
     {"id": "all_feather", "name": "Featherweight", "rarity": "feather", "source": "All 8 Muscles Feather+"},
     {"id": "all_wood", "name": "Timberborn", "rarity": "wood", "source": "All 8 Muscles Wood+"},
@@ -120,7 +179,7 @@ FORGE_CARDS: list[dict[str, Any]] = [
         "title": "Stay Hard — David Goggins",
         "quote": "WHO'S GONNA CARRY THE BOATS?! THEY DON'T KNOW ME SON! When your mind says you're done, you're only at 40%. Stay hard.",
         "rarity": "ruby",
-        "unlock_hint": "Achievement: Carry The Boats (7-day streak + 25,000 lbs volume)",
+        "unlock_hint": "14-Day Workout Streak Achievement OR David Goggins Bundle (Shop)",
     },
     {
         "id": "card_day1",
@@ -346,12 +405,12 @@ def compute_achievements(
         {
             "id": "ach_carry_boats",
             "name": "Carry The Boats",
-            "desc": "Reach a 7-day streak AND lift 25,000+ lbs total volume (Unlocks David Goggins Quote)",
+            "desc": "Reach a 14-day workout streak in a row (Unlocks David Goggins Quote)",
             "xp": 350,
             "rarity": "ruby",
             "card_reward": "card_goggins",
-            "unlocked": streak >= 7 and total_volume >= 25000,
-            "progress_text": f"{min(7, streak)}/7d • {int(min(25000, total_volume)):,}/25,000 lbs",
+            "unlocked": streak >= 14,
+            "progress_text": f"{min(14, streak)} / 14 days",
         },
         {
             "id": "ach_vol_10k",
@@ -506,16 +565,43 @@ def compute_recovery(
 def compute_battle_pass_and_inventory(
     level: int,
     achievements: list[dict[str, Any]],
+    muscles_out: list[dict[str, Any]],
     store: dict[str, Any],
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Build Battle Pass tier statuses & unlocked Titles / Frames / Forge Cards."""
+    effective_streak: int = 0,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Build Battle Pass tier statuses, Shop bundles, & unlocked Titles / Frames / Sounds / Forge Cards."""
     claimed_tiers = set(store.get("claimed_pass_tiers", []))
+    owned_bundles = set(store.get("owned_bundles", []))
     equipped_title = store.get("settings", {}).get("equipped_title", "rookie")
     equipped_frame = store.get("settings", {}).get("equipped_frame", "cyan_core")
+    equipped_sound = store.get("settings", {}).get("equipped_sound", "default_synth")
 
     unlocked_titles: set[str] = {"rookie"}
     unlocked_frames: set[str] = {"cyan_core"}
     unlocked_cards: set[str] = set()
+    unlocked_sounds: set[str] = {"default_synth"}
+
+    # First-Muscle Rank Titles: unlock as soon as ANY 1 muscle reaches ore_index >= idx!
+    max_ore_idx = max(
+        (m["rank"]["ore_index"] for m in muscles_out if m["rank"]["ranked"]),
+        default=-1,
+    )
+    first_muscle_title_order = [
+        "first_feather", "first_wood", "first_stone", "first_copper",
+        "first_bronze", "first_silver", "first_iron", "first_gold",
+        "first_emerald", "first_ruby", "first_diamond", "first_prismatic",
+        "first_symetrical", "first_olympic", "first_champion", "first_universal",
+    ]
+    for idx, tid in enumerate(first_muscle_title_order):
+        if max_ore_idx >= idx:
+            unlocked_titles.add(tid)
+
+    # Shop Bundles unlocked rewards
+    if "david_goggins_bundle" in owned_bundles:
+        unlocked_titles.add("david_goggins")
+        unlocked_titles.add("supporter")
+        unlocked_cards.add("card_goggins")
+        unlocked_sounds.add("goggins_son")
 
     # Titles & Forge Cards from unlocked achievements (auto-unlocked!)
     for ach in achievements:
@@ -561,6 +647,8 @@ def compute_battle_pass_and_inventory(
         equipped_title = "rookie"
     if equipped_frame not in unlocked_frames:
         equipped_frame = "cyan_core"
+    if equipped_sound not in unlocked_sounds:
+        equipped_sound = "default_synth"
 
     titles_out = [
         {**t, "unlocked": t["id"] in unlocked_titles, "equipped": t["id"] == equipped_title}
@@ -574,9 +662,14 @@ def compute_battle_pass_and_inventory(
         {**c, "unlocked": c["id"] in unlocked_cards}
         for c in FORGE_CARDS
     ]
+    sounds_out = [
+        {**s, "unlocked": s["id"] in unlocked_sounds, "equipped": s["id"] == equipped_sound}
+        for s in SET_SOUNDS_CATALOG
+    ]
 
     equipped_title_obj = next((t for t in titles_out if t["id"] == equipped_title), titles_out[0])
     equipped_frame_obj = next((f for f in frames_out if f["id"] == equipped_frame), frames_out[0])
+    equipped_sound_obj = next((s for s in sounds_out if s["id"] == equipped_sound), sounds_out[0])
 
     battle_pass = {
         "tiers": tiers_out,
@@ -587,11 +680,25 @@ def compute_battle_pass_and_inventory(
     inventory = {
         "equipped_title": equipped_title_obj,
         "equipped_frame": equipped_frame_obj,
+        "equipped_sound": equipped_sound_obj,
         "titles": titles_out,
         "frames": frames_out,
         "cards": cards_out,
+        "sounds": sounds_out,
         "unlocked_titles_count": len(unlocked_titles),
         "unlocked_frames_count": len(unlocked_frames),
         "unlocked_cards_count": len(unlocked_cards),
+        "unlocked_sounds_count": len(unlocked_sounds),
     }
-    return battle_pass, inventory
+    shop = {
+        "available_streak": effective_streak,
+        "bundles": [
+            {
+                **b,
+                "owned": b["id"] in owned_bundles,
+                "can_buy_streak": (b["id"] not in owned_bundles) and (effective_streak >= b["streak_cost"]),
+            }
+            for b in SHOP_BUNDLES
+        ],
+    }
+    return battle_pass, inventory, shop

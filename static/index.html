@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ForgeRank — Ore-Ranked Workout Game</title>
-  <link rel="stylesheet" href="/styles.css?v=14" />
+  <link rel="stylesheet" href="/styles.css?v=15" />
 </head>
 <body>
   <div class="app-shell">
@@ -51,6 +51,7 @@
       <button type="button" class="nav-pill" role="tab" id="tab-pass" aria-controls="panel-pass" aria-selected="false" data-tab="pass">
         Pass &amp; Gear <span class="nav-notif-dot" id="notif-pass" hidden>0</span>
       </button>
+      <button type="button" class="nav-pill" role="tab" id="tab-shop" aria-controls="panel-shop" aria-selected="false" data-tab="shop">Shop</button>
       <button type="button" class="nav-pill" role="tab" id="tab-social" aria-controls="panel-social" aria-selected="false" data-tab="social">Social</button>
       <button type="button" class="nav-pill" role="tab" id="tab-ranks" aria-controls="panel-ranks" aria-selected="false" data-tab="ranks">Ore Ranks</button>
       <button type="button" class="nav-pill" role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="false" data-tab="summary">Summary</button>
@@ -157,12 +158,23 @@
           <div class="card">
             <div class="card-header-row">
               <div>
-                <h2 class="card-title">Titles</h2>
-                <p class="card-subtitle">Equip any unlocked Title to display it in your header and Player Card.</p>
+                <h2 class="card-title">Unlocked Titles</h2>
+                <p class="card-subtitle">Your earned Title arsenal grows as you rank up muscles, climb the Battle Pass, and unlock achievements.</p>
               </div>
-              <span class="pct-pill" id="inv-titles-count">1 / 25</span>
+              <span class="pct-pill" id="inv-titles-count">1 Unlocked</span>
             </div>
             <div class="inv-grid" id="inv-titles-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Set Complete Sounds</h2>
+                <p class="card-subtitle">Plays every time you log a set! Unlock custom sound packs in the Shop.</p>
+              </div>
+              <span class="pct-pill" id="inv-sounds-count">1 Unlocked</span>
+            </div>
+            <div class="inv-grid" id="inv-sounds-grid"></div>
           </div>
 
           <div class="card">
@@ -186,6 +198,20 @@
             </div>
             <div class="forge-cards-grid" id="inv-cards-grid"></div>
           </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: SHOP ==================== -->
+      <section id="panel-shop" class="tab-panel" role="tabpanel" aria-labelledby="tab-shop" hidden>
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">ForgeRank Shop</h2>
+              <p class="card-subtitle">Spend your hard-earned Workout Streak days or support ForgeRank to unlock exclusive bundles, titles, quotes, and set-complete sounds.</p>
+            </div>
+            <span class="streak-badge" title="Spendable streak days">🔥 <span id="shop-streak-balance">0</span> Streak Days</span>
+          </div>
+          <div id="shop-bundles-list" class="shop-bundles-grid"></div>
         </div>
       </section>
 
@@ -736,8 +762,8 @@
   <!-- Toast Layer -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script src="/bodygraph.js?v=14"></script>
-  <script src="/features.js?v=14"></script>
-  <script src="/app.js?v=14"></script>
+  <script src="/bodygraph.js?v=15"></script>
+  <script src="/features.js?v=15"></script>
+  <script src="/app.js?v=15"></script>
 </body>
 </html>

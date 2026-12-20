@@ -2902,3 +2902,115 @@ dialog.app-dialog[open] {
   --ore-border: rgba(253, 186, 116, 0.75);
   --ore-glow: rgba(217, 107, 39, 0.45);
 }
+
+
+/* ==================== SHOP TAB & BUNDLES ==================== */
+.shop-bundles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 16px;
+}
+
+.bundle-card {
+  border-radius: 20px;
+  padding: 20px;
+  background:
+    radial-gradient(420px 220px at 90% 0%, rgba(244, 63, 94, 0.22), transparent 65%),
+    linear-gradient(155deg, rgba(28, 20, 36, 0.96), rgba(13, 17, 28, 0.99));
+  border: 1.5px solid rgba(244, 63, 94, 0.55);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 28px rgba(244, 63, 94, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bundle-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bundle-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.bundle-tagline {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: #fda4af;
+}
+
+.bundle-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bundle-item-row {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.bundle-item-type {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-cyan);
+}
+
+.bundle-item-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 2px;
+}
+
+.bundle-item-desc {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.bundle-buy-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.bundle-buy-streak {
+  flex: 1;
+  min-width: 170px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(87, 226, 248, 0.45);
+  background: rgba(87, 226, 248, 0.14);
+  color: #e0faff;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.bundle-buy-streak:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bundle-buy-usd {
+  flex: 1;
+  min-width: 170px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 0;
+  background: linear-gradient(135deg, #f43f5e, #fb7185, #f59e0b);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35);
+}
