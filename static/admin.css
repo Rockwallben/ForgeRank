@@ -1,0 +1,681 @@
+/* ==========================================================================
+   ForgeRank — Modular Admin Command Deck & Live Effects Stylesheet
+   Restricted to @rockwallben (OWNER) & @tester999 (ADMIN)
+   ========================================================================== */
+
+.admin-launch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(192, 132, 252, 0.55);
+  background: linear-gradient(135deg, rgba(126, 34, 206, 0.28), rgba(56, 189, 248, 0.16));
+  color: #f3e8ff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.3);
+  transition: transform 0.15s ease, filter 0.18s ease;
+}
+
+.admin-launch-btn[hidden] {
+  display: none;
+}
+
+.admin-launch-btn:hover {
+  filter: brightness(1.16);
+  transform: translateY(-1px);
+}
+
+/* ==================== COMMAND DECK SHELL & THEMES ==================== */
+.admin-deck-backdrop {
+  --deck-bg-rgb: 11, 15, 26;
+  --deck-opacity: 0.94;
+  --deck-blur: 16px;
+  --deck-accent: #a855f7;
+  --deck-border: rgba(192, 132, 252, 0.42);
+  --deck-glow: rgba(168, 85, 247, 0.35);
+  --deck-radius: 20px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(3, 6, 12, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+.admin-deck-backdrop[hidden] {
+  display: none;
+}
+
+/* Window Modes */
+.admin-deck-backdrop.mode-dock {
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+  justify-items: end;
+  align-items: stretch;
+  padding: 12px;
+}
+
+.admin-deck-backdrop.mode-dock .admin-deck {
+  pointer-events: auto;
+  width: min(640px, 95vw);
+  height: calc(100dvh - 24px);
+}
+
+.admin-deck-backdrop.mode-mini {
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+  align-items: end;
+  justify-items: center;
+  padding: 16px;
+}
+
+.admin-deck-backdrop.mode-mini .admin-deck {
+  pointer-events: auto;
+  width: min(720px, 96vw);
+  height: auto;
+  max-height: none;
+}
+
+.admin-deck-backdrop.mode-mini .deck-body,
+.admin-deck-backdrop.mode-mini .deck-live-feed {
+  display: none;
+}
+
+/* Rank-Synced Themes */
+.admin-deck-backdrop.deck-theme-obsidian {
+  --deck-bg-rgb: 11, 15, 26;
+  --deck-accent: #57e2f8;
+  --deck-border: rgba(87, 226, 248, 0.35);
+  --deck-glow: rgba(87, 226, 248, 0.25);
+}
+
+.admin-deck-backdrop.deck-theme-olympic {
+  --deck-bg-rgb: 18, 9, 32;
+  --deck-accent: #c084fc;
+  --deck-border: rgba(192, 132, 252, 0.55);
+  --deck-glow: rgba(147, 51, 234, 0.45);
+}
+
+.admin-deck-backdrop.deck-theme-champion {
+  --deck-bg-rgb: 26, 14, 6;
+  --deck-accent: #fbbf24;
+  --deck-border: rgba(251, 191, 36, 0.55);
+  --deck-glow: rgba(249, 115, 22, 0.42);
+}
+
+.admin-deck-backdrop.deck-theme-universal {
+  --deck-bg-rgb: 8, 4, 28;
+  --deck-accent: #00f5ff;
+  --deck-border: rgba(0, 245, 255, 0.58);
+  --deck-glow: rgba(217, 70, 239, 0.48);
+}
+
+.admin-deck-backdrop.deck-theme-emerald {
+  --deck-bg-rgb: 6, 22, 18;
+  --deck-accent: #10b981;
+  --deck-border: rgba(16, 185, 129, 0.5);
+  --deck-glow: rgba(16, 185, 129, 0.35);
+}
+
+.admin-deck {
+  width: min(1320px, 98vw);
+  height: min(860px, 94dvh);
+  display: flex;
+  flex-direction: column;
+  background: rgba(var(--deck-bg-rgb), var(--deck-opacity));
+  backdrop-filter: blur(var(--deck-blur));
+  border: 1.5px solid var(--deck-border);
+  border-radius: var(--deck-radius);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.78), 0 0 42px var(--deck-glow);
+  overflow: hidden;
+  color: #f1f5fb;
+}
+
+/* ==================== TOP COMMAND STRIP ==================== */
+.deck-top-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(0, 0, 0, 0.28);
+  flex-wrap: wrap;
+}
+
+.deck-role-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--deck-accent), #ec4899);
+  color: #060912;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.deck-search {
+  flex: 1;
+  min-width: 170px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.deck-search:focus {
+  border-color: var(--deck-accent);
+}
+
+.deck-target-select {
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--deck-border);
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  max-width: 190px;
+}
+
+.deck-tool-btn {
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e6;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.deck-tool-btn:hover,
+.deck-tool-btn.active {
+  border-color: var(--deck-accent);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Theme & Customization Settings Bar */
+.deck-settings-drawer {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(0, 0, 0, 0.36);
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.78rem;
+}
+
+.deck-settings-drawer[hidden] {
+  display: none;
+}
+
+.deck-set-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==================== MAIN 3-PANE BODY ==================== */
+.deck-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 195px 1fr 290px;
+  overflow: hidden;
+}
+
+.deck-body.rail-collapsed {
+  grid-template-columns: 58px 1fr 290px;
+}
+
+.deck-body.inspector-hidden {
+  grid-template-columns: 195px 1fr;
+}
+
+.deck-body.rail-collapsed.inspector-hidden {
+  grid-template-columns: 58px 1fr;
+}
+
+@media (max-width: 960px) {
+  .deck-body,
+  .deck-body.rail-collapsed {
+    grid-template-columns: 56px 1fr;
+  }
+  .deck-inspector {
+    display: none !important;
+  }
+}
+
+/* Left Icon Rail */
+.deck-rail {
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.22);
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.rail-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #9aa7bd;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.rail-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+}
+
+.rail-btn.active {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--deck-border);
+  color: #fff;
+}
+
+.deck-body.rail-collapsed .rail-label {
+  display: none;
+}
+
+/* Center Command Grid + Live Config Drawer */
+.deck-center {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.deck-cmd-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+
+.deck-cmd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 10px;
+}
+
+.deck-cmd-grid.view-list {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.cmd-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cmd-card:hover {
+  border-color: var(--deck-border);
+  background: rgba(255, 255, 255, 0.065);
+}
+
+.cmd-card.is-selected {
+  border-color: var(--deck-accent);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 16px var(--deck-glow);
+}
+
+.cmd-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cmd-card-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.cmd-card-desc {
+  font-size: 0.74rem;
+  color: #9aa7bd;
+  line-height: 1.35;
+}
+
+.pin-star-btn {
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.9rem;
+  padding: 0 3px;
+}
+
+.pin-star-btn.is-pinned {
+  color: #facc15;
+}
+
+/* Live Config Drawer */
+.deck-config-drawer {
+  border-top: 1.5px solid var(--deck-border);
+  background: rgba(0, 0, 0, 0.42);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46%;
+  overflow-y: auto;
+}
+
+.deck-config-drawer[hidden] {
+  display: none;
+}
+
+.cfg-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.cfg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 130px;
+  flex: 1;
+}
+
+.cfg-field label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9aa7bd;
+}
+
+.cfg-input {
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 12, 22, 0.9);
+  color: #fff;
+  font-size: 0.82rem;
+}
+
+.muscle-multi-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.m-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #9aa7bd;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.m-chip.active {
+  border-color: var(--deck-accent);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.cfg-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.deck-fire-btn {
+  padding: 9px 18px;
+  border-radius: 11px;
+  border: 0;
+  background: linear-gradient(135deg, var(--deck-accent), #38bdf8);
+  color: #050914;
+  font-weight: 900;
+  font-size: 0.86rem;
+}
+
+/* Right Inspector Panel */
+.deck-inspector {
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.24);
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.deck-body.inspector-hidden .deck-inspector {
+  display: none;
+}
+
+.inspector-box {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Bottom Quick Bar & Live Feed */
+.deck-bottom-bar {
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(0, 0, 0, 0.38);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.deck-favorites-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.fav-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--deck-border);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.panic-btn {
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid #fb7185;
+  background: linear-gradient(135deg, #dc2626, #f43f5e);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.55);
+}
+
+.deck-live-feed {
+  padding: 5px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.5);
+  font-size: 0.72rem;
+  color: #9aa7bd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== LIVE CLIENT PRANK & EVENT FX ==================== */
+.global-event-banner {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  padding: 10px 18px;
+  background: linear-gradient(90deg, #7e22ce, #db2777, #2563eb);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.88rem;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+
+.global-event-banner[hidden] {
+  display: none;
+}
+
+.fx-flashbang {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.85s ease-out;
+}
+
+body.fx-upside-down .app-shell {
+  transform: rotate(180deg);
+  transition: transform 0.4s ease;
+}
+
+body.fx-shaky .app-shell {
+  animation: fxShake 0.16s infinite;
+}
+
+@keyframes fxShake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(4px, -3px) rotate(0.4deg); }
+  50% { transform: translate(-4px, 3px) rotate(-0.4deg); }
+  75% { transform: translate(3px, 4px) rotate(0.3deg); }
+  100% { transform: translate(-3px, -2px) rotate(0deg); }
+}
+
+.fx-shame-stamp {
+  position: fixed;
+  top: 86px;
+  right: 24px;
+  z-index: 95;
+  padding: 10px 18px;
+  border: 3px solid #f43f5e;
+  border-radius: 12px;
+  background: rgba(136, 19, 55, 0.88);
+  color: #ffe4e6;
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  transform: rotate(-8deg);
+  box-shadow: 0 0 28px rgba(244, 63, 94, 0.7);
+  pointer-events: none;
+}
+
+.fx-floating-quote {
+  position: fixed;
+  z-index: 220;
+  max-width: 300px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(35, 16, 52, 0.96), rgba(12, 16, 28, 0.98));
+  border: 1.5px solid #c084fc;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.fx-falling-item {
+  position: fixed;
+  top: -40px;
+  z-index: 210;
+  pointer-events: none;
+  animation: fxFall linear forwards;
+}
+
+@keyframes fxFall {
+  to {
+    transform: translateY(112vh) rotate(540deg);
+    opacity: 0.85;
+  }
+}
+
+.fx-cursor-trail {
+  position: fixed;
+  z-index: 215;
+  pointer-events: none;
+  font-size: 18px;
+  animation: fxTrailFade 0.7s ease-out forwards;
+}
+
+@keyframes fxTrailFade {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -85%) scale(0.3); }
+}
+
+.fx-fake-ban-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: rgba(10, 2, 6, 0.92);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.fx-fake-ban-card {
+  width: min(460px, 100%);
+  padding: 28px 24px;
+  border-radius: 22px;
+  border: 2px solid #f43f5e;
+  background: #14080e;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(244, 63, 94, 0.55);
+}
+
+.fx-spotlight-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 95;
+  width: min(320px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(24, 32, 54, 0.96), rgba(11, 15, 25, 0.98));
+  border: 1.5px solid #fbbf24;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 24px rgba(251, 191, 36, 0.3);
+}

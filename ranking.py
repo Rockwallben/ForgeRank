@@ -482,10 +482,14 @@ def score_to_rank(score: float | None) -> dict[str, Any]:
     }
 
 
-def get_all_exercises(store: dict[str, Any] | None = None) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
-    """Return built-in exercises plus any user-created custom exercises."""
+def get_all_exercises(
+    store: dict[str, Any] | None = None,
+    extra_global: list[dict[str, Any]] | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Return built-in exercises plus global admin exercises and user-created custom exercises."""
+    globals_list = [g for g in (extra_global or []) if isinstance(g, dict) and g.get("id")]
     customs = store.get("custom_exercises", []) if store else []
-    combined = list(EXERCISES) + [c for c in customs if isinstance(c, dict) and c.get("id")]
+    combined = list(EXERCISES) + globals_list + [c for c in customs if isinstance(c, dict) and c.get("id")]
     by_id = {ex["id"]: ex for ex in combined}
     return combined, by_id
 
@@ -659,7 +663,10 @@ def compute_streak(history: list[dict[str, Any]]) -> int:
     return streak
 
 
-def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
+def build_game_state(
+    store: dict[str, Any],
+    runtime_mods: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """
     Build the complete computed state returned to the frontend:
     - Player level, XP, overall rank, daily streak
@@ -668,6 +675,7 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
     - Per-muscle aggregated rank, progress %, and exercise breakdown
     - Recent log history & overall stats
     """
+    mods = runtime_mods or {}
     settings = store.get("settings", {})
     bw = float(settings.get("bodyweight_lbs", 155.0))
     age = int(settings.get("age", 20))
@@ -676,7 +684,7 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
     sound_enabled = bool(settings.get("sound_enabled", True))
     history: list[dict[str, Any]] = store.get("history", [])
 
-    all_exercises, ex_by_id = get_all_exercises(store)
+    all_exercises, ex_by_id = get_all_exercises(store, mods.get("global_exercises"))
 
     best_by_exercise: dict[str, dict[str, Any]] = {}
     history_by_exercise: dict[str, list[dict[str, Any]]] = {}
@@ -727,10 +735,9 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
     exercises_out: list[dict[str, Any]] = []
     by_muscle_exercises: dict[str, list[dict[str, Any]]] = {m["id"]: [] for m in MUSCLE_GROUPS}
 
-    # Consistency / Mastery Grind Bonus:
-    # Repeating the same weight & reps nudges your exercise & muscle rank up slightly each session,
-    # with smooth diminishing returns that cap at +1.65 sub-tiers so you must eventually level up weight/reps!
-    MAX_MASTERY_BONUS = 1.65
+    # Consistency / Mastery Grind Bonus (boosted during Grind Bonus Event!)
+    grind_mult = max(1.0, float(mods.get("grind_multiplier", 1.0)))
+    MAX_MASTERY_BONUS = 1.65 * grind_mult
 
     for ex in all_exercises:
         best = best_by_exercise.get(ex["id"])
@@ -763,13 +770,18 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
     ranked_muscle_scores: list[float] = []
     total_rank_xp = 0
 
+    admin_muscle_ov = store.get("admin_muscle_overrides", {})
     for m in MUSCLE_GROUPS:
         m_exercises = by_muscle_exercises[m["id"]]
         logged_scores = [e["effective_score"] for e in m_exercises if e["best"] is not None]
         logged_count = len(logged_scores)
         total_count = len(m_exercises)
 
-        if logged_count == 0:
+        if m["id"] in admin_muscle_ov:
+            muscle_score = max(0.0, min(float(TOTAL_SUB_TIERS), float(admin_muscle_ov[m["id"]])))
+            muscle_rank = score_to_rank(muscle_score)
+            ranked_muscle_scores.append(muscle_score)
+        elif logged_count == 0:
             muscle_score = 0.0
             muscle_rank = dict(UNRANKED_INFO)
         else:
@@ -813,24 +825,31 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
         overall_rank = dict(UNRANKED_INFO)
 
     raw_streak = compute_streak(enriched_history)
+    if "admin_streak_override" in store and store["admin_streak_override"] is not None:
+        raw_streak = max(raw_streak, int(store["admin_streak_override"]))
     streak_spent = max(0, int(store.get("streak_spent", 0)))
     streak = max(0, raw_streak - streak_spent)
 
     # Progression systems: Recovery, Daily Quests, Achievements, Battle Pass, Inventory & Shop
     recovery = compute_recovery(muscles_out, enriched_history)
+    admin_rec_ov = store.get("admin_recovery_overrides", {})
     for m in muscles_out:
-        m["recovery"] = recovery["by_muscle"][m["id"]]
+        m["recovery"] = admin_rec_ov.get(m["id"], recovery["by_muscle"][m["id"]])
 
     daily_quests = compute_daily_quests(enriched_history, store.get("claimed_daily", {}))
     achievements = compute_achievements(
         muscles_out, best_by_exercise, enriched_history, raw_streak, total_volume
     )
+    admin_achs = set(store.get("admin_achievements", []))
+    for a in achievements:
+        if a["id"] in admin_achs:
+            a["unlocked"] = True
     achievement_xp = sum(a["xp"] for a in achievements if a["unlocked"])
     bonus_xp = int(store.get("bonus_xp", 0))
 
-    # Harder progressive Battle Pass leveling curve:
-    # Lv 1->2 = 300 XP, Lv 2->3 = 375 XP, Lv 3->4 = 450 XP, etc. (+75 XP per level!)
-    workout_xp = len(enriched_history) * 25
+    # Harder progressive Battle Pass leveling curve (scaled by server XP Multiplier Event!)
+    xp_mult = max(1.0, float(mods.get("xp_multiplier", 1.0)))
+    workout_xp = int(round(len(enriched_history) * 25 * xp_mult))
     total_xp = total_rank_xp + workout_xp + achievement_xp + bonus_xp
     level = 1
     rem_xp = total_xp
@@ -843,7 +862,7 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
     level_progress_pct = int(round((xp_into_level / max(1, xp_for_next)) * 100))
 
     battle_pass, inventory, shop = compute_battle_pass_and_inventory(
-        level, achievements, muscles_out, store, streak
+        level, achievements, muscles_out, store, streak, mods.get("trial_bundle")
     )
 
     # Weekly 7-day volume chart data
@@ -962,10 +981,16 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
         for cat in WORKOUT_CATEGORIES
     ]
 
+    u_lower = username.lower()
+    is_admin = u_lower in ("rockwallben", "tester999")
+    admin_role = "OWNER" if u_lower == "rockwallben" else ("ADMIN" if u_lower == "tester999" else None)
+
     return {
         "player": {
             "name": player_name,
             "username": username,
+            "is_admin": is_admin,
+            "admin_role": admin_role,
             "avatar_mode": avatar_mode,
             "avatar_data": avatar_data,
             "level": level,

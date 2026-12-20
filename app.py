@@ -25,6 +25,17 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from admin_engine import (
+    check_user_moderation,
+    clear_effect,
+    execute_admin_command,
+    get_active_runtime_modifiers,
+    get_admin_overview,
+    get_user_live_effects,
+    inspect_player_snapshot,
+    is_admin_user,
+    panic_stop_all,
+)
 from exercises_data import CATEGORIES_BY_ID, MUSCLES_BY_ID
 from progression import BATTLE_PASS_TIERS, SHOP_BUNDLES
 from ranking import build_game_state, evaluate_set, get_all_exercises
@@ -48,6 +59,7 @@ STATIC_DIR = BASE_DIR / "static"
 LEGACY_DATA_FILE = BASE_DIR / "workout_data.json"
 ACCOUNTS_FILE = BASE_DIR / "accounts_data.json"
 SOCIAL_FILE = BASE_DIR / "social_data.json"
+ADMIN_FILE = BASE_DIR / "admin_data.json"
 
 SESSION_COOKIE = "forgerank_session"
 
@@ -199,6 +211,18 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
             return None
         return u
 
+    def _require_admin(self) -> str | None:
+        u = self._require_user()
+        if not u:
+            return None
+        if not is_admin_user(u):
+            self._send_json({"error": "Forbidden: Admin Command Deck is restricted to authorized accounts."}, HTTPStatus.FORBIDDEN)
+            return None
+        return u
+
+    def _build_state(self, store: dict[str, Any]) -> dict[str, Any]:
+        return build_game_state(store, get_active_runtime_modifiers(ADMIN_FILE))
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
@@ -213,14 +237,22 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
             if not u:
                 self._send_json({"authenticated": False, "lan_url": self._lan_share_url()})
                 return
+            mod = check_user_moderation(ADMIN_FILE, u)
+            if mod["banned"]:
+                self._send_json(
+                    {"authenticated": False, "banned": True, "ban_reason": mod["ban_reason"], "ban_expires_at": mod["ban_expires_at"]},
+                    HTTPStatus.FORBIDDEN,
+                )
+                return
             store = get_user_store(ACCOUNTS_FILE, u)
             self._send_json(
                 {
                     "authenticated": True,
                     "username": u,
                     "lan_url": self._lan_share_url(),
-                    "state": build_game_state(store),
+                    "state": self._build_state(store),
                     "social": build_social_payload(ACCOUNTS_FILE, SOCIAL_FILE, u),
+                    "live_effects": get_user_live_effects(ADMIN_FILE, ACCOUNTS_FILE, u),
                 }
             )
             return
@@ -230,7 +262,33 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
             if not u:
                 return
             store = get_user_store(ACCOUNTS_FILE, u)
-            self._send_json(build_game_state(store))
+            self._send_json(self._build_state(store))
+            return
+
+        if path == "/api/effects/poll":
+            u = self._require_user()
+            if not u:
+                return
+            self._send_json(get_user_live_effects(ADMIN_FILE, ACCOUNTS_FILE, u))
+            return
+
+        if path == "/api/admin/overview":
+            u = self._require_admin()
+            if not u:
+                return
+            self._send_json(get_admin_overview(ADMIN_FILE, ACCOUNTS_FILE, SOCIAL_FILE))
+            return
+
+        if path.startswith("/api/admin/inspect/"):
+            u = self._require_admin()
+            if not u:
+                return
+            target_u = path.split("/api/admin/inspect/", 1)[1].strip()
+            snap = inspect_player_snapshot(ADMIN_FILE, ACCOUNTS_FILE, target_u)
+            if not snap:
+                self._send_json({"error": "Player not found"}, HTTPStatus.NOT_FOUND)
+                return
+            self._send_json(snap)
             return
 
         if path == "/api/social":
@@ -361,8 +419,12 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/log":
+            mods = get_active_runtime_modifiers(ADMIN_FILE)
+            if mods["maintenance_lock"].get("enabled") and not is_admin_user(u):
+                self._send_json({"error": mods["maintenance_lock"].get("message", "Maintenance in progress.")}, HTTPStatus.SERVICE_UNAVAILABLE)
+                return
             store = get_user_store(ACCOUNTS_FILE, u)
-            _, ex_by_id = get_all_exercises(store)
+            _, ex_by_id = get_all_exercises(store, mods.get("global_exercises"))
             ex_id = body.get("exercise_id")
             if ex_id not in ex_by_id:
                 self._send_json({"error": "Unknown exercise_id"}, HTTPStatus.BAD_REQUEST)
@@ -734,6 +796,10 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/social/chat":
+            mod = check_user_moderation(ADMIN_FILE, u)
+            if mod["muted"]:
+                self._send_json({"error": "You are currently muted and cannot send DMs."}, HTTPStatus.FORBIDDEN)
+                return
             uname = str(body.get("username", "")).strip()
             text = str(body.get("text", "")).strip()
             ok, thread = send_direct_message(ACCOUNTS_FILE, SOCIAL_FILE, u, uname, text)
@@ -743,6 +809,41 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
             social_out = build_social_payload(ACCOUNTS_FILE, SOCIAL_FILE, u)
             social_out["lan_url"] = self._lan_share_url()
             self._send_json({"thread": thread, "social": social_out})
+            return
+
+        if path == "/api/admin/execute":
+            adm = self._require_admin()
+            if not adm:
+                return
+            cmd = str(body.get("command", "")).strip()
+            target_spec = str(body.get("target", "@me")).strip()
+            params = dict(body.get("params")) if isinstance(body.get("params"), dict) else {}
+            if "dry_run" in body and "dry_run" not in params:
+                params["dry_run"] = bool(body["dry_run"])
+            ok, res = execute_admin_command(ADMIN_FILE, ACCOUNTS_FILE, SOCIAL_FILE, adm, cmd, target_spec, params)
+            if not ok:
+                self._send_json(res, HTTPStatus.BAD_REQUEST)
+                return
+            res["overview"] = get_admin_overview(ADMIN_FILE, ACCOUNTS_FILE, SOCIAL_FILE)
+            res["state"] = self._build_state(get_user_store(ACCOUNTS_FILE, adm))
+            self._send_json(res)
+            return
+
+        if path == "/api/admin/clear-effect":
+            adm = self._require_admin()
+            if not adm:
+                return
+            clear_effect(ADMIN_FILE, adm, body.get("effect_id"), body.get("target"))
+            self._send_json({"ok": True, "overview": get_admin_overview(ADMIN_FILE, ACCOUNTS_FILE, SOCIAL_FILE)})
+            return
+
+        if path == "/api/admin/panic":
+            adm = self._require_admin()
+            if not adm:
+                return
+            out = panic_stop_all(ADMIN_FILE, adm)
+            out["overview"] = get_admin_overview(ADMIN_FILE, ACCOUNTS_FILE, SOCIAL_FILE)
+            self._send_json(out)
             return
 
         if path == "/api/reset":

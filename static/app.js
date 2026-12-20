@@ -199,6 +199,18 @@
     const bpDot = $("#notif-pass");
     bpDot.hidden = bpCount <= 0;
     bpDot.textContent = String(bpCount);
+
+    // Admin Command Deck launch button — ONLY visible to rockwallben & tester999
+    const adminBtn = $("#open-admin-deck-btn");
+    if (adminBtn) {
+      const isAdmin = Boolean(p.is_admin);
+      adminBtn.hidden = !isAdmin;
+      if (isAdmin) {
+        adminBtn.textContent = `⚡ ${p.admin_role || "ADMIN"}`;
+      } else if (window.ForgeAdminDeck?.isOpen?.()) {
+        window.ForgeAdminDeck.close();
+      }
+    }
   }
 
   function renderLegend() {
@@ -1586,6 +1598,7 @@
         $("#auth-password").value = "";
         renderAll();
         startSocialPolling();
+        window.ForgeLiveEffects?.start?.();
         window.ForgeSFX.playClaim();
         showToast(authMode === "signup" ? `Welcome, @${res.username}!` : `Signed in as @${res.username}`, "Your workouts and friends are synced.", true);
       } catch (err) {
@@ -1601,6 +1614,8 @@
       } catch {}
       if (prevU) removeLinkedAccount(prevU);
       stopSocialPolling();
+      window.ForgeLiveEffects?.stop?.();
+      window.ForgeAdminDeck?.close?.();
       const sDlg = $("#settings-dialog");
       if (sDlg?.open) sDlg.close();
       gameState = null;
@@ -2142,6 +2157,34 @@
     });
     $("#save-log-btn").addEventListener("click", submitWorkoutLog);
 
+    // Admin Command Deck launcher (strictly gated by player.is_admin)
+    const adminLaunchBtn = $("#open-admin-deck-btn");
+    if (adminLaunchBtn) {
+      adminLaunchBtn.addEventListener("click", () => {
+        if (!gameState?.player?.is_admin) return;
+        window.ForgeAdminDeck?.open?.(gameState.player.admin_role || "ADMIN");
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === "A" || e.key === "a")) {
+        if (!gameState?.player?.is_admin) return;
+        e.preventDefault();
+        if (window.ForgeAdminDeck?.isOpen?.()) {
+          window.ForgeAdminDeck.close();
+        } else {
+          window.ForgeAdminDeck?.open?.(gameState.player.admin_role || "ADMIN");
+        }
+      }
+    });
+
+    // Expose live refresh hook for Admin Command Deck & Live Effects
+    window.ForgeRefreshState = async () => {
+      try {
+        gameState = await api("/api/state");
+        renderAll();
+      } catch {}
+    };
+
     // Settings dialog
     function updateAgeBoostPreview(ageVal) {
       const a = Math.max(10, Math.min(99, parseInt(ageVal, 10) || 20));
@@ -2234,6 +2277,15 @@
     try {
       const me = await api("/api/auth/me");
       lanShareUrl = me.lan_url || window.location.origin;
+      if (me.banned) {
+        $("#auth-overlay").hidden = false;
+        const errBox = $("#auth-error-msg");
+        if (errBox) {
+          errBox.textContent = me.error || "This account is suspended.";
+          errBox.hidden = false;
+        }
+        return;
+      }
       if (!me.authenticated) {
         $("#auth-overlay").hidden = false;
         return;
@@ -2243,6 +2295,7 @@
       socialState = me.social;
       renderAll();
       startSocialPolling();
+      window.ForgeLiveEffects?.start?.();
     } catch (err) {
       console.error("Failed to load ForgeRank state:", err);
       showToast("Connection error", "Make sure python app.py is running.");

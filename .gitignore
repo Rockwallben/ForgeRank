@@ -7,6 +7,7 @@ __pycache__/
 accounts_data.json
 social_data.json
 workout_data.json
+admin_data.json
 
 # IDE / OS
 .vscode/

@@ -589,18 +589,21 @@ def compute_battle_pass_and_inventory(
     muscles_out: list[dict[str, Any]],
     store: dict[str, Any],
     effective_streak: int = 0,
+    trial_bundle: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     """Build Battle Pass tier statuses, Shop bundles, & unlocked Titles / Frames / Sounds / Forge Cards."""
     claimed_tiers = set(store.get("claimed_pass_tiers", []))
     owned_bundles = set(store.get("owned_bundles", []))
+    if trial_bundle:
+        owned_bundles.add(trial_bundle)
     equipped_title = store.get("settings", {}).get("equipped_title", "rookie")
     equipped_frame = store.get("settings", {}).get("equipped_frame", "cyan_core")
     equipped_sound = store.get("settings", {}).get("equipped_sound", "default_synth")
 
-    unlocked_titles: set[str] = {"rookie"}
-    unlocked_frames: set[str] = {"cyan_core"}
-    unlocked_cards: set[str] = set()
-    unlocked_sounds: set[str] = {"default_synth"}
+    unlocked_titles: set[str] = {"rookie"} | set(store.get("admin_titles", []))
+    unlocked_frames: set[str] = {"cyan_core"} | set(store.get("admin_frames", []))
+    unlocked_cards: set[str] = set(store.get("admin_cards", []))
+    unlocked_sounds: set[str] = {"default_synth"} | set(store.get("admin_sounds", []))
 
     # First-Muscle Rank Titles: unlock as soon as ANY 1 muscle reaches ore_index >= idx!
     max_ore_idx = max(
