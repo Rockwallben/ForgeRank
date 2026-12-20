@@ -727,13 +727,33 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
     exercises_out: list[dict[str, Any]] = []
     by_muscle_exercises: dict[str, list[dict[str, Any]]] = {m["id"]: [] for m in MUSCLE_GROUPS}
 
+    # Consistency / Mastery Grind Bonus:
+    # Repeating the same weight & reps nudges your exercise & muscle rank up slightly each session,
+    # with smooth diminishing returns that cap at +1.65 sub-tiers so you must eventually level up weight/reps!
+    MAX_MASTERY_BONUS = 1.65
+
     for ex in all_exercises:
         best = best_by_exercise.get(ex["id"])
+        pts = history_by_exercise.get(ex["id"], [])
+        session_count = len(pts)
+        mastery_bonus = 0.0
+        effective_score = 0.0
+        effective_rank = dict(UNRANKED_INFO)
+
+        if best is not None:
+            if session_count > 1:
+                mastery_bonus = round(MAX_MASTERY_BONUS * (1.0 - math.exp(-0.22 * (session_count - 1))), 3)
+            effective_score = round(min(float(TOTAL_SUB_TIERS), float(best["score"]) + mastery_bonus), 3)
+            effective_rank = score_to_rank(effective_score)
+
         ex_obj = {
             **ex,
             "best": best,
-            "rank": best["rank"] if best else dict(UNRANKED_INFO),
-            "progress_points": history_by_exercise.get(ex["id"], [])[-20:],
+            "session_count": session_count,
+            "mastery_bonus": mastery_bonus,
+            "effective_score": effective_score,
+            "rank": effective_rank,
+            "progress_points": pts[-20:],
         }
         exercises_out.append(ex_obj)
         if ex["muscle"] in by_muscle_exercises:
@@ -745,7 +765,7 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
 
     for m in MUSCLE_GROUPS:
         m_exercises = by_muscle_exercises[m["id"]]
-        logged_scores = [e["best"]["score"] for e in m_exercises if e["best"] is not None]
+        logged_scores = [e["effective_score"] for e in m_exercises if e["best"] is not None]
         logged_count = len(logged_scores)
         total_count = len(m_exercises)
 
