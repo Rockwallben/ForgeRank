@@ -819,40 +819,29 @@
         ? "Using custom uploaded photo"
         : `Using Overall Muscle Rank Emblem (${p.overall_rank.label})`;
 
-    // Quote mode & unlocked Battle Pass Forge Cards
+    // Quote picker (strictly unlocked quotes only — no custom bio!)
     const unlockedCards = (gameState.inventory?.cards || []).filter((c) => c.unlocked);
-    draftQuoteMode = prof.quote_mode || (unlockedCards.length ? "card" : "bio");
-    updateQuoteModeUI(unlockedCards, prof.selected_quote_card, prof.custom_bio);
+    updateQuotePickerUI(unlockedCards, prof.selected_quote_card);
 
     draftShowcaseStats = [...(prof.showcase_stats || [])];
     renderShowcaseToggles();
   }
 
-  function updateQuoteModeUI(unlockedCards, selectedCardId, customBio) {
-    $$("#prof-quote-mode-toggle .variant-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.quoteMode === draftQuoteMode);
-    });
-    $("#prof-quote-card-wrap").hidden = draftQuoteMode !== "card";
-    $("#prof-custom-bio-wrap").hidden = draftQuoteMode !== "bio";
-
+  function updateQuotePickerUI(unlockedCards, selectedCardId) {
     const select = $("#prof-quote-card-select");
     if (unlockedCards.length) {
       select.disabled = false;
       select.innerHTML = unlockedCards
         .map(
           (c) =>
-            `<option value="${escHtml(c.id)}"${c.id === selectedCardId ? " selected" : ""}>${escHtml(c.title)} — "${escHtml(c.quote.slice(0, 48))}${c.quote.length > 48 ? "..." : ""}"</option>`
+            `<option value="${escHtml(c.id)}"${c.id === selectedCardId ? " selected" : ""}>[${c.rarity.toUpperCase()}] ${escHtml(c.title)} — "${escHtml(c.quote.slice(0, 46))}${c.quote.length > 46 ? "..." : ""}"</option>`
         )
         .join("");
-      $("#prof-quote-card-hint").textContent = `${unlockedCards.length} Battle Pass quote${unlockedCards.length === 1 ? "" : "s"} unlocked! Unlock more by leveling up.`;
+      $("#prof-quote-card-hint").textContent = `${unlockedCards.length} quote${unlockedCards.length === 1 ? "" : "s"} unlocked! Earn more via Battle Pass, Achievements, or Shop.`;
     } else {
       select.disabled = true;
       select.innerHTML = `<option value="">No quotes unlocked yet</option>`;
-      $("#prof-quote-card-hint").textContent = `Unlock quotes from the Battle Pass (Tier 1+) or earn David Goggins via the "Carry The Boats" achievement!`;
-    }
-
-    if (typeof customBio === "string") {
-      $("#prof-custom-bio").value = customBio;
+      $("#prof-quote-card-hint").textContent = `Unlock quotes from the Battle Pass (Tier 1+), the 14-day Carry The Boats achievement, or the David Goggins Bundle in the Shop!`;
     }
   }
 
@@ -1468,14 +1457,6 @@
     $("#profile-export-card-btn").addEventListener("click", handleExportCard);
 
     // Profile Editor Events
-    $("#prof-quote-mode-toggle").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-quote-mode]");
-      if (!btn) return;
-      draftQuoteMode = btn.dataset.quoteMode;
-      const unlockedCards = (gameState.inventory?.cards || []).filter((c) => c.unlocked);
-      updateQuoteModeUI(unlockedCards, $("#prof-quote-card-select").value);
-    });
-
     $("#prof-showcase-toggles").addEventListener("click", (e) => {
       const chip = e.target.closest("[data-toggle-stat]");
       if (!chip) return;
@@ -1531,9 +1512,7 @@
         display_name: $("#prof-display-name").value.trim() || "Lifter",
         avatar_mode: draftAvatarMode,
         avatar_data: draftAvatarMode === "upload" ? draftAvatarData : "",
-        quote_mode: draftQuoteMode,
         selected_quote_card: $("#prof-quote-card-select").value,
-        custom_bio: $("#prof-custom-bio").value.trim(),
         showcase_stats: draftShowcaseStats,
       };
       if (!gameState.profile?.username_locked) {
@@ -1936,6 +1915,11 @@
       if (buyBundleBtn) {
         const bundleId = buyBundleBtn.dataset.buyBundle;
         const method = buyBundleBtn.dataset.buyMethod;
+        const stripeLink = gameState?.shop?.stripe_goggins_link;
+        if (method === "supporter_usd" && stripeLink) {
+          window.location.href = stripeLink;
+          return;
+        }
         try {
           const res = await api("/api/shop/buy", {
             method: "POST",
@@ -1946,13 +1930,13 @@
           if (res.bundle?.preview_audio) {
             window.ForgeSFX.playAudioFile(res.bundle.preview_audio);
           } else {
-            window.ForgeSFX.playOreRankUp("ruby");
+            window.ForgeSFX.playOreRankUp("olympic");
           }
           window.ForgeCelebration.show({
-            kicker: "BUNDLE UNLOCKED!",
+            kicker: "EXCLUSIVE BUNDLE UNLOCKED!",
             title: res.bundle.name,
-            subtitle: "Unlocked Titles (David Goggins & Supporter), Quote, and 'They Don't Know Me Son!' Set Sound!",
-            oreId: "ruby",
+            subtitle: "Unlocked Exclusive Titles (David Goggins & Supporter), Quote, and 'They Don't Know Me Son!' Set Sound!",
+            oreId: "exclusive",
           });
         } catch (err) {
           showToast("Purchase failed", err.message);
@@ -2212,6 +2196,29 @@
       socialState = me.social;
       renderAll();
       startSocialPolling();
+
+      // Auto-claim bundle when returning from Stripe Payment Link redirect (?claim_bundle=david_goggins_bundle&key=...)
+      const urlParams = new URLSearchParams(window.location.search);
+      const claimBundle = urlParams.get("claim_bundle");
+      const stripeKey = urlParams.get("key") || "";
+      if (claimBundle) {
+        try {
+          const res = await api("/api/shop/buy", {
+            method: "POST",
+            body: JSON.stringify({ bundle_id: claimBundle, method: "supporter_usd", stripe_token: stripeKey }),
+          });
+          gameState = res.state;
+          renderAll();
+          if (res.bundle?.preview_audio) window.ForgeSFX.playAudioFile(res.bundle.preview_audio);
+          window.ForgeCelebration.show({
+            kicker: "THANK YOU FOR SUPPORTING!",
+            title: res.bundle.name,
+            subtitle: "Exclusive David Goggins Bundle unlocked!",
+            oreId: "exclusive",
+          });
+          window.history.replaceState({}, "", window.location.pathname);
+        } catch {}
+      }
     } catch (err) {
       console.error("Failed to load ForgeRank state:", err);
       showToast("Connection error", "Make sure python app.py is running.");

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ForgeRank — Ore-Ranked Workout Game</title>
-  <link rel="stylesheet" href="/styles.css?v=15" />
+  <link rel="stylesheet" href="/styles.css?v=16" />
 </head>
 <body>
   <div class="app-shell">
@@ -392,20 +392,11 @@
               </div>
             </div>
 
-            <!-- Motivational Quote / Bio Picker -->
+            <!-- Unlocked Motivational Quote Picker (Earned Quotes Only!) -->
             <div class="field-group">
-              <span class="field-label">Profile Motivational Quote / Bio</span>
-              <div class="variant-toggle" id="prof-quote-mode-toggle">
-                <button type="button" class="variant-btn active" data-quote-mode="card">Battle Pass Quote</button>
-                <button type="button" class="variant-btn" data-quote-mode="bio">Custom Bio</button>
-              </div>
-              <div id="prof-quote-card-wrap" style="margin-top:8px;">
-                <select id="prof-quote-card-select" class="settings-input"></select>
-                <span class="profile-field-hint" id="prof-quote-card-hint">Unlock quotes from the Battle Pass or the 'Carry The Boats' achievement!</span>
-              </div>
-              <div id="prof-custom-bio-wrap" style="margin-top:8px;" hidden>
-                <input type="text" id="prof-custom-bio" class="settings-input" maxlength="180" placeholder="Write your own bio or gym motto..." />
-              </div>
+              <label class="field-label" for="prof-quote-card-select">Profile Motivational Quote (Unlocked Quotes Only)</label>
+              <select id="prof-quote-card-select" class="settings-input"></select>
+              <span class="profile-field-hint" id="prof-quote-card-hint">Unlock quotes from the Battle Pass, Achievements, or the Shop!</span>
             </div>
 
             <!-- Extra Showcase Stats Toggles -->
@@ -762,8 +753,8 @@
   <!-- Toast Layer -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script src="/bodygraph.js?v=15"></script>
-  <script src="/features.js?v=15"></script>
-  <script src="/app.js?v=15"></script>
+  <script src="/bodygraph.js?v=16"></script>
+  <script src="/features.js?v=16"></script>
+  <script src="/app.js?v=16"></script>
 </body>
 </html>

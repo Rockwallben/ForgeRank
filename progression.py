@@ -75,13 +75,35 @@ AVATAR_FRAMES: list[dict[str, Any]] = [
     },
 ]
 
+# Rarity sort order: weakest at top -> strongest -> Exclusive ALWAYS at the very bottom!
+RARITY_ORDER: dict[str, int] = {
+    "starter": 0,
+    "feather": 1,
+    "wood": 2,
+    "stone": 3,
+    "copper": 4,
+    "bronze": 5,
+    "silver": 6,
+    "iron": 7,
+    "gold": 8,
+    "emerald": 9,
+    "ruby": 10,
+    "diamond": 11,
+    "prismatic": 12,
+    "symetrical": 13,
+    "olympic": 14,
+    "champion": 15,
+    "universal": 16,
+    "exclusive": 99,
+}
+
 # ==================== SET COMPLETE SOUNDS ====================
 SET_SOUNDS_CATALOG: list[dict[str, Any]] = [
     {
         "id": "default_synth",
         "name": "Forge Synth (Default)",
         "desc": "Clean built-in ForgeRank chime when you log a set.",
-        "rarity": "wood",
+        "rarity": "starter",
         "audio_url": "",
         "source": "Default Sound",
     },
@@ -89,7 +111,7 @@ SET_SOUNDS_CATALOG: list[dict[str, Any]] = [
         "id": "goggins_son",
         "name": "They Don't Know Me Son!",
         "desc": "Blasts David Goggins' iconic 'THEY DON'T KNOW ME SON!' every time you log a set!",
-        "rarity": "ruby",
+        "rarity": "exclusive",
         "audio_url": "/audio/goggins_son.mp3",
         "source": "David Goggins Bundle (Shop)",
     },
@@ -101,7 +123,7 @@ SHOP_BUNDLES: list[dict[str, Any]] = [
         "id": "david_goggins_bundle",
         "name": "David Goggins Bundle",
         "tagline": "Stay hard. Carry the boats every single set.",
-        "rarity": "ruby",
+        "rarity": "exclusive",
         "streak_cost": 14,
         "price_usd": "1.99",
         "preview_audio": "/audio/goggins_son.mp3",
@@ -127,9 +149,9 @@ TITLES_CATALOG: list[dict[str, Any]] = [
     {"id": "iron_monarch", "name": "Iron Monarch", "rarity": "ruby", "source": "Battle Pass Lv. 20"},
     {"id": "living_legend", "name": "Living Legend", "rarity": "diamond", "source": "Battle Pass Lv. 24"},
     {"id": "mythic_overlord", "name": "Mythic Overlord", "rarity": "prismatic", "source": "Battle Pass Lv. 25"},
-    # Shop Bundle Titles
-    {"id": "david_goggins", "name": "David Goggins", "rarity": "ruby", "source": "David Goggins Bundle (Shop)"},
-    {"id": "supporter", "name": "Supporter", "rarity": "gold", "source": "For supporting the ForgeRank Experience!"},
+    # Shop Bundle Titles (Exclusive Purple Rarity!)
+    {"id": "david_goggins", "name": "David Goggins", "rarity": "exclusive", "source": "David Goggins Bundle (Shop)"},
+    {"id": "supporter", "name": "Supporter", "rarity": "exclusive", "source": "For supporting the ForgeRank Experience!"},
     # First-Muscle Rank Titles (unlock when ANY 1 muscle reaches that rank!)
     {"id": "first_feather", "name": "First Feather", "rarity": "feather", "source": "First Muscle at Feather"},
     {"id": "first_wood", "name": "Woodbreaker", "rarity": "wood", "source": "First Muscle at Wood"},
@@ -178,7 +200,7 @@ FORGE_CARDS: list[dict[str, Any]] = [
         "id": "card_goggins",
         "title": "Stay Hard — David Goggins",
         "quote": "WHO'S GONNA CARRY THE BOATS?! THEY DON'T KNOW ME SON! When your mind says you're done, you're only at 40%. Stay hard.",
-        "rarity": "ruby",
+        "rarity": "exclusive",
         "unlock_hint": "14-Day Workout Streak Achievement OR David Goggins Bundle (Shop)",
     },
     {
@@ -650,22 +672,34 @@ def compute_battle_pass_and_inventory(
     if equipped_sound not in unlocked_sounds:
         equipped_sound = "default_synth"
 
-    titles_out = [
-        {**t, "unlocked": t["id"] in unlocked_titles, "equipped": t["id"] == equipped_title}
-        for t in TITLES_CATALOG
-    ]
-    frames_out = [
-        {**f, "unlocked": f["id"] in unlocked_frames, "equipped": f["id"] == equipped_frame}
-        for f in AVATAR_FRAMES
-    ]
-    cards_out = [
-        {**c, "unlocked": c["id"] in unlocked_cards}
-        for c in FORGE_CARDS
-    ]
-    sounds_out = [
-        {**s, "unlocked": s["id"] in unlocked_sounds, "equipped": s["id"] == equipped_sound}
-        for s in SET_SOUNDS_CATALOG
-    ]
+    titles_out = sorted(
+        [
+            {**t, "unlocked": t["id"] in unlocked_titles, "equipped": t["id"] == equipped_title}
+            for t in TITLES_CATALOG
+        ],
+        key=lambda x: (RARITY_ORDER.get(x["rarity"], 50), x["name"]),
+    )
+    frames_out = sorted(
+        [
+            {**f, "unlocked": f["id"] in unlocked_frames, "equipped": f["id"] == equipped_frame}
+            for f in AVATAR_FRAMES
+        ],
+        key=lambda x: (RARITY_ORDER.get(x["rarity"], 50), x["name"]),
+    )
+    cards_out = sorted(
+        [
+            {**c, "unlocked": c["id"] in unlocked_cards}
+            for c in FORGE_CARDS
+        ],
+        key=lambda x: (RARITY_ORDER.get(x["rarity"], 50), x["title"]),
+    )
+    sounds_out = sorted(
+        [
+            {**s, "unlocked": s["id"] in unlocked_sounds, "equipped": s["id"] == equipped_sound}
+            for s in SET_SOUNDS_CATALOG
+        ],
+        key=lambda x: (RARITY_ORDER.get(x["rarity"], 50), x["name"]),
+    )
 
     equipped_title_obj = next((t for t in titles_out if t["id"] == equipped_title), titles_out[0])
     equipped_frame_obj = next((f for f in frames_out if f["id"] == equipped_frame), frames_out[0])

@@ -898,21 +898,19 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
     if avatar_mode == "upload" and not avatar_data:
         avatar_mode = "rank"
 
-    quote_mode = settings.get("quote_mode", "bio")
     selected_quote_card = str(settings.get("selected_quote_card", "") or "")
-    custom_bio = str(settings.get("custom_bio", "") or "").strip()
-
     unlocked_card_objs = [c for c in inventory["cards"] if c["unlocked"]]
-    resolved_quote = custom_bio or "Forging strength one rep at a time."
-    resolved_quote_source = "Bio"
-    if quote_mode == "card":
-        chosen_card = next((c for c in unlocked_card_objs if c["id"] == selected_quote_card), None)
-        if chosen_card:
-            resolved_quote = chosen_card["quote"]
-            resolved_quote_source = chosen_card["title"]
-        elif unlocked_card_objs:
-            resolved_quote = unlocked_card_objs[0]["quote"]
-            resolved_quote_source = unlocked_card_objs[0]["title"]
+    chosen_card = next((c for c in unlocked_card_objs if c["id"] == selected_quote_card), None)
+    if not chosen_card and unlocked_card_objs:
+        chosen_card = unlocked_card_objs[0]
+
+    if chosen_card:
+        resolved_quote = chosen_card["quote"]
+        resolved_quote_source = chosen_card["title"]
+        selected_quote_card = chosen_card["id"]
+    else:
+        resolved_quote = "No quote equipped yet — unlock Forge Cards in the Battle Pass, Achievements, or Shop!"
+        resolved_quote_source = "ForgeRank"
 
     default_showcase = [
         "overall_rank",
@@ -933,9 +931,7 @@ def build_game_state(store: dict[str, Any]) -> dict[str, Any]:
         "member_since": member_since,
         "avatar_mode": avatar_mode,
         "avatar_data": avatar_data,
-        "quote_mode": quote_mode,
         "selected_quote_card": selected_quote_card,
-        "custom_bio": custom_bio,
         "resolved_quote": resolved_quote,
         "resolved_quote_source": resolved_quote_source,
         "showcase_stats": showcase_stats,

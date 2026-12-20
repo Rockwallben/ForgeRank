@@ -49,6 +49,8 @@ ACCOUNTS_FILE = BASE_DIR / "accounts_data.json"
 SOCIAL_FILE = BASE_DIR / "social_data.json"
 
 SESSION_COOKIE = "forgerank_session"
+STRIPE_GOGGINS_LINK = os.environ.get("STRIPE_GOGGINS_LINK", "").strip()
+STRIPE_SUCCESS_TOKEN = os.environ.get("STRIPE_SUCCESS_TOKEN", "").strip()
 
 ALLOWED_SHOWCASE_STATS = {
     "overall_rank",
@@ -213,12 +215,14 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
                 self._send_json({"authenticated": False, "lan_url": self._lan_share_url()})
                 return
             store = get_user_store(ACCOUNTS_FILE, u)
+            state_out = build_game_state(store)
+            state_out["shop"]["stripe_goggins_link"] = STRIPE_GOGGINS_LINK
             self._send_json(
                 {
                     "authenticated": True,
                     "username": u,
                     "lan_url": self._lan_share_url(),
-                    "state": build_game_state(store),
+                    "state": state_out,
                     "social": build_social_payload(ACCOUNTS_FILE, SOCIAL_FILE, u),
                 }
             )
@@ -543,7 +547,18 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
                     return
                 store["streak_spent"] = int(store.get("streak_spent", 0)) + cost
             elif method == "supporter_usd":
-                pass
+                # If a live Stripe Payment Link + secret return token are configured, verify token!
+                if STRIPE_GOGGINS_LINK and STRIPE_SUCCESS_TOKEN:
+                    provided = str(body.get("stripe_token", "")).strip()
+                    if provided != STRIPE_SUCCESS_TOKEN:
+                        self._send_json(
+                            {
+                                "redirect_url": STRIPE_GOGGINS_LINK,
+                                "error": "Complete Stripe checkout to unlock this bundle.",
+                            },
+                            HTTPStatus.PAYMENT_REQUIRED,
+                        )
+                        return
             else:
                 self._send_json({"error": "Invalid purchase method."}, HTTPStatus.BAD_REQUEST)
                 return
@@ -630,12 +645,8 @@ class WorkoutRequestHandler(BaseHTTPRequestHandler):
                     )
                     return
 
-            if body.get("quote_mode") in ("bio", "card"):
-                s["quote_mode"] = body["quote_mode"]
             if isinstance(body.get("selected_quote_card"), str):
                 s["selected_quote_card"] = body["selected_quote_card"].strip()[:40]
-            if isinstance(body.get("custom_bio"), str):
-                s["custom_bio"] = body["custom_bio"].strip()[:180]
 
             if isinstance(body.get("showcase_stats"), list):
                 s["showcase_stats"] = [

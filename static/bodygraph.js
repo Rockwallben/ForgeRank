@@ -137,6 +137,17 @@ window.ForgeBodygraph = (() => {
       <ellipse cx="12" cy="12" rx="10.2" ry="3.8" transform="rotate(32 12 12)" fill="none" stroke="#f0abfc" stroke-width="1.1" opacity="0.9"/>
       <circle cx="12" cy="12" r="2.7" fill="#ffffff"/>
     </svg>`,
+    exclusive: `<svg viewBox="0 0 24 24" class="ore-emblem" aria-hidden="true">
+      <defs>
+        <linearGradient id="ico-exclusive" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f3e8ff"/>
+          <stop offset="45%" stop-color="#a855f7"/>
+          <stop offset="100%" stop-color="#4c1d95"/>
+        </linearGradient>
+      </defs>
+      <polygon points="12,1.6 15,8.2 22,9.1 16.8,14 18.2,21.2 12,17.6 5.8,21.2 7.2,14 2,9.1 9,8.2" fill="url(#ico-exclusive)" stroke="#e9d5ff" stroke-width="1.3" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="2.2" fill="#ffffff" opacity="0.9"/>
+    </svg>`,
   };
 
   function getOreIcon(oreId) {
